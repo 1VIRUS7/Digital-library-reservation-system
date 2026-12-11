@@ -41,6 +41,23 @@
     </div>
 </footer>
 
+<!-- The "Are you sure?" window used by every form with data-confirm (assets/js/main.js, part 2) -->
+<div class="modal fade" id="confirm-modal" tabindex="-1" role="dialog" aria-labelledby="confirm-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="confirm-title">Please confirm</h2>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body"><p class="mb-0 js-confirm-text"></p></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">No, go back</button>
+                <button type="button" class="btn btn-danger js-confirm-yes">Yes, continue</button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script src="<?= asset('vendor/jquery/jquery.min.js') ?>"></script>
 <script src="<?= asset('vendor/bootstrap/js/bootstrap.bundle.min.js') ?>"></script>
 <script src="<?= asset('js/main.js') ?>"></script>

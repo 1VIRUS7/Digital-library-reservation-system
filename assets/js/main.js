@@ -65,13 +65,30 @@
     });
 
     /* ---- 2. Confirm dialogs --------------------------------------- */
+    // Before deleting / cancelling, a Bootstrap window (#confirm-modal in
+    // layout/footer.php) asks "Are you sure?". "Yes" sends the form.
+    var confirmModal = document.getElementById('confirm-modal');
     document.querySelectorAll('form[data-confirm]').forEach(function (form) {
         form.addEventListener('submit', function (event) {
-            if (!window.confirm(form.getAttribute('data-confirm'))) {
-                event.preventDefault();
+            if (!confirmModal || !window.jQuery) {          // no Bootstrap: the browser's own box
+                if (!window.confirm(form.getAttribute('data-confirm'))) { event.preventDefault(); }
+                return;
             }
+            event.preventDefault();
+            confirmModal.querySelector('.js-confirm-text').textContent = form.getAttribute('data-confirm');
+            confirmModal.querySelector('.js-confirm-yes').onclick = function () {
+                this.disabled = true;
+                form.submit();                               // submit() does not ask again
+            };
+            window.jQuery(confirmModal).modal('show');
         });
     });
+    if (confirmModal && window.jQuery) {
+        window.jQuery(confirmModal).on('shown.bs.modal', function () {
+            confirmModal.querySelector('.js-confirm-yes').disabled = false;
+            confirmModal.querySelector('.js-confirm-yes').focus();
+        });
+    }
 
     /* ---- 3. Return-date preview on borrow.php --------------------- */
     var duePreview = document.getElementById('due-preview');
@@ -118,18 +135,28 @@
             var preview = document.querySelector(input.getAttribute('data-preview'));
             var label = input.nextElementSibling;
             var max = parseInt(input.getAttribute('data-max-size'), 10);
+            var box = input.closest('.custom-file') || input;
+            var error = box.parentNode.querySelector('.js-file-error');
+            if (!error) {                                    // the red line under the file box
+                error = document.createElement('div');
+                error.className = 'small text-danger mt-1 js-file-error';
+                error.setAttribute('role', 'alert');
+                box.parentNode.insertBefore(error, box.nextSibling);
+            }
+            error.textContent = '';
             input.setCustomValidity('');
             if (!file) { return; }
             if (label) { label.textContent = file.name; }
             if (!/^image\/(jpeg|png|webp|gif)$/.test(file.type)) {
-                input.setCustomValidity('Choose a JPG, PNG, WEBP or GIF image.');
-                window.alert('Please choose a JPG, PNG, WEBP or GIF image.');
+                error.textContent = '"' + file.name + '" is not an image. Please choose a JPG, PNG, WEBP or GIF image.';
                 input.value = '';
+                if (label) { label.textContent = 'Choose an image...'; }
                 return;
             }
             if (max && file.size > max) {
-                window.alert('The image is too big. The maximum is ' + Math.round(max / 1048576) + ' MB.');
+                error.textContent = 'The image is too big. The maximum is ' + Math.round(max / 1048576) + ' MB.';
                 input.value = '';
+                if (label) { label.textContent = 'Choose an image...'; }
                 return;
             }
             if (preview) {
