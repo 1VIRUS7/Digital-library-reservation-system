@@ -173,6 +173,14 @@ function status_badge(string $status): string
     return '<span class="badge badge-' . $color . ' status-badge">' . e($label) . '</span>';
 }
 
+/** Badge for a user account: Active (green) or Blocked (red). */
+function account_badge(string $status): string
+{
+    return $status === 'active'
+        ? '<span class="badge badge-success status-badge">Active</span>'
+        : status_badge('blocked');
+}
+
 /** Cover image of a book, or a drawn placeholder with the title when there is no image. */
 function book_cover(array $book, string $size = ''): string
 {

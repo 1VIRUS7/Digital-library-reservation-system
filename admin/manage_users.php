@@ -178,7 +178,7 @@ require __DIR__ . '/../includes/header.php';
                     <td class="font-weight-bold"><?= e($u['name']) ?><?= $u['student_no'] ? '<div class="small text-muted font-weight-normal">' . e($u['student_no']) . '</div>' : '' ?></td>
                     <td class="small"><?= e($u['email']) ?></td>
                     <td><?= status_badge($u['role']) ?></td>
-                    <td><?= status_badge($u['status']) ?></td>
+                    <td><?= account_badge($u['status']) ?></td>
                     <td><?= (int) $u['current_loans'] ?></td>
                     <td class="small"><?= (float) $u['unpaid_fines'] > 0 ? '<span class="text-danger">' . money($u['unpaid_fines']) . '</span>' : '-' ?></td>
                     <td class="small"><?= format_date($u['created_at']) ?></td>
