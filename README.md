@@ -27,12 +27,14 @@ and **not** `D:\xampp\htdocs\library-system\library-system\index.php` (one folde
 
 3. **Clone the repository into htdocs.** Use either option:
 
-   - **GitHub Desktop** (easiest): *File > Clone repository*, pick `1VIRUS7/digital-library-reservation-system`, and set **Local path** to
-     `D:\xampp\htdocs\library-system`, then press *Clone*.
+   - **GitHub Desktop** (easiest):
+     1. *File > Clone repository...*, open the **GitHub.com** tab and pick `1VIRUS7/Digital-library-reservation-system`.
+     2. In **Local path**, type `D:\xampp\htdocs\library-system`. The box must end in `\library-system`; if you used *Choose...*, GitHub Desktop adds `\Digital-library-reservation-system` to the end, so delete that part.
+     3. Press **Clone**.
    - **Command line** (Git for Windows):
 
      ```bat
-     git clone https://github.com/1VIRUS7/digital-library-reservation-system.git D:\xampp\htdocs\library-system
+     git clone https://github.com/1VIRUS7/Digital-library-reservation-system.git D:\xampp\htdocs\library-system
      ```
 
      The repository is private, so Git opens a GitHub sign-in window the first time.
@@ -73,7 +75,7 @@ The data you add in the browser lives in MySQL, not in Git. If you change the ta
 
 ### Saving your changes to GitHub
 
-- **GitHub Desktop:** it lists the changed files. Type a short summary, press **Commit to main**, then **Push origin**.
+- **GitHub Desktop:** it lists the changed files. Type a short summary, press **Commit to main**, then **Push origin**. (*Repository > Open in Visual Studio Code* opens the project for editing.)
 - **Command line**, from `D:\xampp\htdocs\library-system`:
 
   ```bat
@@ -86,7 +88,7 @@ To get changes made on another computer (or by a teammate): **Fetch / Pull origi
 
 ### Making the submission ZIP
 
-Zip the `library-system` folder without its hidden `.git` folder, or use **Code > Download ZIP** on GitHub and rename the extracted folder from `digital-library-reservation-system-main` to `library-system`.
+Zip the `library-system` folder without its hidden `.git` folder, or use **Code > Download ZIP** on GitHub and rename the extracted folder from `Digital-library-reservation-system-main` to `library-system`.
 
 ---
 
