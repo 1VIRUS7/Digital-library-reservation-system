@@ -10,6 +10,26 @@ The full course README (team members, what to try, troubleshooting) is in [READM
 
 ---
 
+## Run it on GitHub Codespaces (nothing to install)
+
+Codespaces runs the whole site (PHP 8.3, Apache and MariaDB) on a GitHub machine and shows it in your browser. The setup is in the `.devcontainer` folder.
+
+1. On this repository's page on GitHub, press the green **Code** button, open the **Codespaces** tab and press **Create codespace on main**.
+2. Wait while it sets up. The first time takes about 3 to 5 minutes: it builds the web server and imports `sql/database.sql` by itself. It is ready when the terminal says **The library website is running on port 8080**.
+3. The site opens in a new browser tab. If it does not (the browser may block the pop-up), open the **PORTS** tab at the bottom, find **8080 (Library website)** and click the globe icon (*Open in Browser*), or Ctrl+click the address printed in the terminal.
+4. Log in with the [test accounts](#test-accounts) below.
+
+Good to know:
+
+- **Free hours.** Personal GitHub accounts get 120 core hours and 15 GB of storage free each month, which is about 60 hours on the default 2-core machine (GitHub Pro, for example from the Student Developer Pack, gets 180 core hours). A codespace stops by itself after 30 minutes without activity. When you finish, stop it at <https://github.com/codespaces> (*...* > *Stop codespace*), and delete the ones you no longer need. Opening it again later keeps the site and its data.
+- **Editing.** The codespace is VS Code in the browser: edit a file, save, and refresh the site tab. Your changes stay in the codespace until you commit and push them from the **Source Control** panel.
+- **Reset the sample data** (like importing the SQL again in phpMyAdmin): run `bash .devcontainer/reset-db.sh` in the terminal. Do it before and after `php tests/http_tests.php http://127.0.0.1:8080`.
+- **Sharing the site.** The address is private: only you, signed in to GitHub, can open it. To show it to someone else, right-click port 8080 in the **PORTS** tab and choose *Port Visibility > Public*.
+- **PHP errors** are written to `/var/log/apache2/error.log` (`tail -f /var/log/apache2/error.log`).
+- **XAMPP is not affected.** `includes/db.php` still uses `localhost`, `root` and an empty password; only the codespace sets `DB_HOST` to `127.0.0.1`.
+
+---
+
 ## Run it on Windows with XAMPP (XAMPP on the D: drive)
 
 The repository folder **is** the website folder, so it must be cloned straight into `htdocs` with the name `library-system`.

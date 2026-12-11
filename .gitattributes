@@ -11,3 +11,6 @@
 *.pdf  binary
 *.docx binary
 *.zip  binary
+
+# Shell scripts run in Linux (GitHub Codespaces): always LF
+*.sh text eol=lf

@@ -1,0 +1,38 @@
+// GitHub Codespaces / VS Code Dev Containers setup for the library website.
+// Code > Codespaces > Create codespace on main, wait for the setup to finish,
+// and the site opens on port 8080. See README.md ("Run it on GitHub Codespaces").
+{
+	"name": "Digital Library (PHP 8.3 + Apache + MariaDB)",
+	"dockerComposeFile": "docker-compose.yml",
+	"service": "app",
+	"workspaceFolder": "/workspaces/${localWorkspaceFolderBasename}",
+
+	"forwardPorts": [8080],
+	"portsAttributes": {
+		"8080": {
+			"label": "Library website",
+			"onAutoForward": "openBrowser"
+		},
+		"3306": {
+			"label": "MariaDB",
+			"onAutoForward": "silent"
+		}
+	},
+
+	// Each time the Codespace starts: wait for the database, import
+	// sql/database.sql if it is missing, check Apache and print the address.
+	"postStartCommand": "bash .devcontainer/start.sh",
+
+	"customizations": {
+		"codespaces": {
+			"openFiles": ["README.md"]
+		},
+		"vscode": {
+			"extensions": [
+				"bmewburn.vscode-intelephense-client"
+			]
+		}
+	},
+
+	"remoteUser": "vscode"
+}

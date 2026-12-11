@@ -1,0 +1,35 @@
+# Two containers:
+#   app - PHP 8.3 + Apache, serves the website on port 8080 (Codespaces opens it)
+#   db  - MariaDB 10.11, user root with an empty password (same as XAMPP).
+#         The first start imports sql/database.sql automatically.
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    volumes:
+      - ../..:/workspaces:cached
+      - ..:/var/www/html:cached
+    environment:
+      DB_HOST: 127.0.0.1
+    # Start Apache, then keep the container running.
+    command: ["bash", "-c", "rm -f /var/run/apache2/apache2.pid; apache2ctl start; exec sleep infinity"]
+    # Share the db container's network, so the database is at 127.0.0.1:3306
+    # and the forwarded port 8080 works.
+    network_mode: service:db
+    init: true
+    depends_on:
+      - db
+
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    environment:
+      MARIADB_ALLOW_EMPTY_ROOT_PASSWORD: "1"
+      TZ: Africa/Cairo
+    volumes:
+      - library-db-data:/var/lib/mysql
+      - ../sql:/docker-entrypoint-initdb.d:ro
+
+volumes:
+  library-db-data:
