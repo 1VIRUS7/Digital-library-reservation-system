@@ -1,0 +1,46 @@
+@startuml
+!include _style.iuml
+title Site map
+left to right direction
+skinparam rectangleFontSize 11
+rectangle "Public (everyone)" as PUB {
+  rectangle "index.php\nHome" as H
+  rectangle "list.php\nCatalogue search" as LIST
+  rectangle "details.php?id=\nBook page" as DET
+  rectangle "about.php" as AB
+  rectangle "contact.php" as CO
+  rectangle "register.php\nlogin.php\nlogout.php" as AUTH
+}
+rectangle "Reader (logged in)" as RD {
+  rectangle "borrow.php?id=\nBorrow / Reserve form" as BOR
+  rectangle "confirmation.php\nCode + return date" as CONF
+  rectangle "my.php\nLoans, reservations,\nfines, profile" as MY
+}
+rectangle "Librarian / Admin (admin/)" as ADM {
+  rectangle "index.php\nDashboard" as D
+  rectangle "manage_books.php\nmanage_copies.php" as MB
+  rectangle "manage_categories.php" as MC
+  rectangle "manage_loans.php\n(hand over, return, desk loan)" as ML
+  rectangle "manage_reservations.php" as MR
+  rectangle "manage_fines.php" as MF
+  rectangle "messages.php" as MSG
+  rectangle "reports.php (+ CSV)" as REP
+  rectangle "manage_users.php\n(admin only)" as MU
+}
+H --> LIST
+LIST --> DET
+DET --> BOR
+BOR --> CONF
+CONF --> MY
+H --> AUTH
+AUTH --> MY
+AUTH --> D
+D --> MB
+D --> ML
+D --> MR
+D --> MF
+D --> REP
+D --> MC
+D --> MSG
+D --> MU
+@enduml

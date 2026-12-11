@@ -1,0 +1,35 @@
+@startuml
+!include _style.iuml
+title Sequence Diagram - Return a late book (delay, fine and waiting list)
+autonumber
+actor Librarian
+participant "manage_loans.php" as P
+participant "Circulation" as C
+participant "LoanPolicy" as LP
+participant "Fine" as F
+participant "Reservation" as R
+database "MySQL" as DB
+
+Librarian -> P : POST action=return, loan_id=4
+P -> C : returnLoan(4, staffId)
+C -> DB : BEGIN; SELECT loan FOR UPDATE
+C -> LP : daysLate(due_date)
+LP --> C : 6 (today - due date)
+C -> LP : fineFor(6)
+LP --> C : 12.00 (6 x 2.00 EGP)
+C -> DB : UPDATE loans SET status='returned', returned_at=NOW()
+C -> F : create(loan 4, user, 6 days, 12.00)
+F -> DB : INSERT fines (unpaid)
+C -> C : releaseCopy(copyId)
+C -> R : firstWaiting(bookId)
+R -> DB : SELECT ... status='waiting' ORDER BY created_at LIMIT 1 FOR UPDATE
+alt a reader is waiting
+  C -> DB : copy -> reserved; INSERT pending loan for that reader
+  C -> R : markFulfilled(reservation, newLoan)
+else nobody is waiting
+  C -> DB : UPDATE book_copies SET status='available'
+end
+C -> DB : COMMIT
+C --> P : days_late=6, fine=12.00, next reader
+P --> Librarian : "Returned 6 day(s) late. A fine of 12.00 EGP was recorded."
+@enduml

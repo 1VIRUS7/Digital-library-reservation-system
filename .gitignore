@@ -1,0 +1,31 @@
+# Windows / macOS system files
+Thumbs.db
+ehthumbs.db
+desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+
+# Editors and IDEs
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*~
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+
+# Packaged copies of the project (make the ZIP for submission outside the repo)
+*.zip
+*.rar
+*.7z
+
+# Covers uploaded from the admin panel while testing (they are named cover-...).
+# The sample covers book-1.png ... book-9.png are kept in the repo.
+assets/uploads/covers/cover-*
+
+# Word lock files while a report is open
+~$*

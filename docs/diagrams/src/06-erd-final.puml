@@ -1,0 +1,124 @@
+@startuml
+!include _style.iuml
+title ERD (final) - library_db
+hide circle
+skinparam linetype ortho
+
+entity users {
+  * id : INT <<PK>>
+  --
+  * name : VARCHAR(100)
+  * email : VARCHAR(150) <<UNIQUE>>
+  * password : VARCHAR(255) (hash)
+  phone : VARCHAR(20)
+  student_no : VARCHAR(20)
+  * role : ENUM(reader, librarian, admin)
+  * status : ENUM(active, blocked)
+  * created_at : DATETIME
+  updated_at : DATETIME
+}
+entity categories {
+  * id : INT <<PK>>
+  --
+  * name : VARCHAR(80) <<UNIQUE>>
+  description : VARCHAR(255)
+  * created_at : DATETIME
+}
+entity books {
+  * id : INT <<PK>>
+  --
+  * category_id : INT <<FK>>
+  * title : VARCHAR(200)
+  * author : VARCHAR(200)
+  * isbn : VARCHAR(13) <<UNIQUE>>
+  publisher : VARCHAR(120)
+  publish_year : SMALLINT
+  pages : SMALLINT
+  * language : VARCHAR(40)
+  shelf_location : VARCHAR(30)
+  description : TEXT
+  cover : VARCHAR(255)
+  * created_at : DATETIME
+  updated_at : DATETIME
+}
+entity book_copies {
+  * id : INT <<PK>>
+  --
+  * book_id : INT <<FK>>
+  * barcode : VARCHAR(20) <<UNIQUE>>
+  * status : ENUM(available, reserved,\non_loan, maintenance, lost)
+  condition_note : VARCHAR(150)
+  * created_at : DATETIME
+}
+entity loans {
+  * id : INT <<PK>>
+  --
+  code : VARCHAR(20) <<UNIQUE>>
+  * user_id : INT <<FK>>
+  * copy_id : INT <<FK>>
+  * loan_days : TINYINT
+  * status : ENUM(pending, active,\nreturned, cancelled)
+  pickup_deadline : DATE
+  borrowed_at : DATETIME
+  * due_date : DATE
+  returned_at : DATETIME
+  * renew_count : TINYINT
+  issued_by : INT <<FK users>>
+  notes : VARCHAR(255)
+  * created_at : DATETIME
+  updated_at : DATETIME
+}
+entity reservations {
+  * id : INT <<PK>>
+  --
+  code : VARCHAR(20) <<UNIQUE>>
+  * user_id : INT <<FK>>
+  * book_id : INT <<FK>>
+  * status : ENUM(waiting, fulfilled, cancelled)
+  loan_id : INT <<FK>>
+  * created_at : DATETIME
+  updated_at : DATETIME
+}
+entity fines {
+  * id : INT <<PK>>
+  --
+  * loan_id : INT <<FK, UNIQUE>>
+  * user_id : INT <<FK>>
+  * days_late : INT
+  * amount : DECIMAL(8,2)
+  * status : ENUM(unpaid, paid, waived)
+  * created_at : DATETIME
+  paid_at : DATETIME
+}
+entity messages {
+  * id : INT <<PK>>
+  --
+  user_id : INT <<FK>>
+  * name : VARCHAR(100)
+  * email : VARCHAR(150)
+  * subject : VARCHAR(150)
+  * body : TEXT
+  * is_read : TINYINT(1)
+  * created_at : DATETIME
+}
+entity activity_log {
+  * id : INT <<PK>>
+  --
+  user_id : INT <<FK>>
+  * action : VARCHAR(50)
+  details : VARCHAR(255)
+  * created_at : DATETIME
+}
+
+categories ||--o{ books : "has"
+books ||--o{ book_copies : "has"
+books ||--o{ reservations : "waited for"
+users ||--o{ loans : "borrows"
+book_copies ||--o{ loans : "lent in"
+users ||--o{ reservations : "makes"
+loans |o--o| reservations : "fulfils"
+loans ||--o| fines : "may create"
+users ||--o{ fines : "owes"
+users |o--o{ messages : "sends"
+users |o--o{ activity_log : "does"
+@enduml

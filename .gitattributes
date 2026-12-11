@@ -1,0 +1,13 @@
+# Normalise line endings for text files; Git on Windows checks them out as CRLF.
+* text=auto
+
+# Binary files: never touch them
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.webp binary
+*.ico  binary
+*.pdf  binary
+*.docx binary
+*.zip  binary

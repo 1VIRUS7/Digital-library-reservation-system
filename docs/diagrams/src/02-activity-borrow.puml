@@ -1,0 +1,46 @@
+@startuml
+!include _style.iuml
+title Activity Diagram - Borrow a book (from the button to the saved booking)
+|Reader|
+start
+:Open the book page (details.php?id=);
+:Press "Borrow this book";
+|System|
+if (Logged in?) then (no)
+  :Remember the page and show the login form;
+  |Reader|
+  :Log in;
+  |System|
+endif
+:Show the borrow form (borrow.php)\nwith the loan periods 7 / 14 / 21 days;
+|Reader|
+:Choose a loan period\n(JavaScript shows the return date);
+:Press "Confirm booking";
+|System|
+:Check the CSRF token and validate the period;
+if (Period valid?) then (no)
+  :Show the error under the field;
+  stop
+endif
+:BEGIN TRANSACTION;
+:Lock the reader row (SELECT ... FOR UPDATE);
+if (Blocked, late book, fines > limit,\n3 books already, or same book?) then (yes)
+  :ROLLBACK;
+  :Show the reason (e.g. "You have a late book");
+  stop
+endif
+:Lock one free copy\n(SELECT ... WHERE status='available' FOR UPDATE);
+if (Free copy found?) then (no)
+  :ROLLBACK;
+  :Offer the waiting list instead;
+  stop
+endif
+:Copy status: available -> reserved;
+:INSERT loan (status = pending,\npickup deadline = today + 2,\ndue date = today + period);
+:Give the code LN-000011 and write the activity log;
+:COMMIT;
+:Redirect to confirmation.php (Post/Redirect/Get);
+|Reader|
+:See the code, the pickup deadline\nand the return date;
+stop
+@enduml

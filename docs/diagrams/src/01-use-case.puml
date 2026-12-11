@@ -1,0 +1,61 @@
+@startuml
+!include _style.iuml
+left to right direction
+title Use Case Diagram - Digital Library Reservation System
+
+actor Visitor as V
+actor "Student / Reader" as R
+actor Librarian as L
+actor Admin as A
+R -|> V
+A -|> L
+
+rectangle "Digital Library Reservation System" {
+  usecase "Search the catalogue\n(title, author, ISBN,\ncategory, availability)" as UC1
+  usecase "View book details\nand copy status" as UC2
+  usecase "Register" as UC3
+  usecase "Log in / Log out" as UC4
+  usecase "Send a contact message" as UC5
+  usecase "Borrow a book\n(book for pickup)" as UC6
+  usecase "Reserve a book\n(join waiting list)" as UC7
+  usecase "View My loans\n(colours, delays, fines)" as UC8
+  usecase "Renew a loan" as UC9
+  usecase "Cancel booking /\nreservation" as UC10
+  usecase "Check borrowing rules" as UCR
+  usecase "Hand over a booked book" as UC11
+  usecase "Return a book" as UC12
+  usecase "Calculate delay and fine" as UC13
+  usecase "Serve the waiting list" as UC14
+  usecase "Lend a book at the desk" as UC15
+  usecase "Manage books, copies\nand categories" as UC16
+  usecase "Manage reservations\nand fines" as UC17
+  usecase "View reports" as UC18
+  usecase "Manage users and roles" as UC19
+}
+
+V --> UC1
+V --> UC2
+V --> UC3
+V --> UC5
+R --> UC4
+R --> UC6
+R --> UC7
+R --> UC8
+R --> UC9
+R --> UC10
+L --> UC4
+L --> UC11
+L --> UC12
+L --> UC15
+L --> UC16
+L --> UC17
+L --> UC18
+A --> UC19
+
+UC6 ..> UCR : <<include>>
+UC7 ..> UCR : <<include>>
+UC15 ..> UCR : <<include>>
+UC12 ..> UC13 : <<include>>
+UC14 ..> UC12 : <<extend>>
+UC8 ..> UC13 : <<include>>
+@enduml

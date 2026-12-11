@@ -1,0 +1,134 @@
+======================================================================
+  DIGITAL LIBRARY RESERVATION SYSTEM
+  SW302 - Web Engineering & Development - Project card 43 - Group 46
+  Egyptian Russian University - Faculty of Artificial Intelligence
+======================================================================
+
+Readers search the library catalogue, book a free copy online, pick it
+up at the desk, renew it, and follow their return dates. The system counts
+the days late and the fine (2.00 EGP a day) and shows every loan as
+on time (green), close (yellow, 3 days or less) or late (red).
+Librarians hand over and take back books, manage the catalogue, copies,
+waiting lists and fines, and see reports. The admin also manages users.
+
+Built with: HTML5, CSS3, Bootstrap 4.6.1 and jQuery 3.6.0 (local files,
+no CDN), JavaScript, PHP 8 (object-oriented, no framework) and MySQL
+(MariaDB in XAMPP).
+
+
+TEAM MEMBERS
+----------------------------------------------------------------------
+  #  Name                          Student number
+  1  Abdelrahman Mohamed           235012          (team leader)
+  2  Moataz Fekry                  235062
+  3  Islam Essam                   235247
+  4  Abdelrahman Elsayed           235260
+  5  Mo'men Mohamed                235370
+  6  Mohamed Essam                 235420
+
+
+HOW TO RUN IT (XAMPP on Windows)
+----------------------------------------------------------------------
+1. Install XAMPP (PHP 8.0 or newer) and open the XAMPP Control Panel.
+   Start "Apache" and "MySQL".
+
+2. Copy the folder "library-system" into   C:\xampp\htdocs\
+   so you have   C:\xampp\htdocs\library-system\index.php
+   (Keep a folder name with no spaces. If XAMPP is on another drive,
+   use that drive, for example  D:\xampp\htdocs\library-system.
+   From GitHub:  git clone <repository URL> D:\xampp\htdocs\library-system
+   - see README.md.)
+
+3. Open  http://localhost/phpmyadmin  ->  "Import" tab  ->  choose the
+   file  library-system\sql\database.sql  ->  press "Import" (or "Go").
+   It creates the database "library_db" with 9 tables and sample data.
+
+4. Open  http://localhost/library-system  in the browser.
+
+5. Log in with one of the test accounts below.
+
+Database settings: includes\db.php (the file with the connection).
+The XAMPP defaults already work:
+    DB_HOST = localhost    DB_PORT = 3306    DB_NAME = library_db
+    DB_USER = root         DB_PASS = (empty)
+If your MySQL has a password or another port, change them there.
+
+The library rules (loan periods 7/14/21 days, 3 books at a time, fine
+per day, days to pick up a booking, ...) are in includes\config.php.
+
+
+TEST ACCOUNTS
+----------------------------------------------------------------------
+  Role        Email                      Password
+  Admin       admin@library.test         Admin@123
+  Librarian   librarian@library.test     Librarian@123
+  Reader      student@library.test       Student@123
+
+  More readers (password Student@123 for all):
+  sara@library.test    - has a LATE book (red) and an unpaid fine
+  omar@library.test    - one book on time
+  mona@library.test    - on the waiting list, unpaid fine
+  youssef@library.test - on the waiting list
+
+All accounts and data are made up for testing. The sample dates are
+counted from the day you import database.sql, so the green / yellow /
+red colours always show. Import the file again to reset the demo.
+
+
+WHAT TO TRY
+----------------------------------------------------------------------
+Reader (student@library.test):
+  - Catalogue -> search "design" -> open a book -> "Borrow this book"
+    -> choose 7, 14 or 21 days -> confirmation with booking code.
+  - "My loans": the colours, days left / days late, renew (+7 days, once),
+    cancel a booking, waiting lists, fines, profile and password.
+Librarian (librarian@library.test):
+  - Dashboard -> "Hand over" a booking -> the return date is counted
+    from today.
+  - Loans -> "Return" Sara's late book -> the days late and the fine are
+    recorded. Return Ahmed's "Deep Learning" -> the copy is booked for
+    Mona, the first reader on its waiting list.
+  - Books / Copies / Categories: add, edit, delete (with cover upload).
+  - Reports: most borrowed books, late books, late returns, CSV export.
+Admin (admin@library.test): everything above + Users (add, edit, block,
+  delete, change role).
+
+
+FOLDERS
+----------------------------------------------------------------------
+  index.php, list.php, details.php, borrow.php, confirmation.php, my.php,
+  login.php, register.php, logout.php, about.php, contact.php
+                    the public and reader pages
+  ajax/             search suggestions (JSON)
+  admin/            the librarian / admin panel
+  includes/         config.php, db.php, auth.php, header.php, footer.php,
+                    functions.php, init.php and classes/ (21 PHP classes)
+  assets/           css/main.css, js/main.js, img/, uploads/covers/,
+                    vendor/ (Bootstrap 4.6.1 and jQuery 3.6.0)
+  sql/database.sql  the tables + sample data (5-10 rows in each table)
+  tests/            unit_tests.php and http_tests.php
+  docs/             screenshots/ (10 pictures), diagrams/ (UML + ERD),
+                    reports/ (phase 1 and phase 2, PDF + Word).
+
+
+TESTS (optional, from the project folder in a command window)
+----------------------------------------------------------------------
+  C:\xampp\php\php.exe tests\unit_tests.php
+      28 tests of the delay / fine rules and the form validation.
+
+  C:\xampp\php\php.exe tests\http_tests.php http://localhost/library-system
+      46 tests on the real pages (reader, librarian, admin).
+      It CHANGES the data: import sql\database.sql again before and after.
+
+
+IF SOMETHING GOES WRONG
+----------------------------------------------------------------------
+- "Cannot connect to the database": start MySQL in XAMPP, import
+  sql\database.sql, and check the settings in includes\db.php.
+- MySQL does not start (port 3306 busy): stop the other MySQL, or change
+  the port in XAMPP and DB_PORT in includes\db.php.
+- Pages open without styles or links are broken: the folder was renamed
+  or put inside another folder. Set BASE_URL in includes\config.php,
+  for example:  define('BASE_URL', '/my-folder-name');
+- To see PHP errors while developing: set APP_DEBUG to true in
+  includes\config.php.

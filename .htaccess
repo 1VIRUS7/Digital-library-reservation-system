@@ -1,0 +1,5 @@
+Options -Indexes
+DirectoryIndex index.php
+
+# Hide the Git files (.git folder, .gitignore, ...) from the browser
+RedirectMatch 404 /\.git

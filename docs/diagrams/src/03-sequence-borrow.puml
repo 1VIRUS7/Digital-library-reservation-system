@@ -1,0 +1,37 @@
+@startuml
+!include _style.iuml
+title Sequence Diagram - Borrow a book
+autonumber
+actor Reader
+participant "borrow.php" as P
+participant "Csrf / Validator" as V
+participant "Circulation" as C
+participant "BookCopy" as BC
+participant "Loan" as LN
+participant "ActivityLog" as LOG
+database "MySQL\nlibrary_db" as DB
+
+Reader -> P : POST action=borrow, loan_days=14, _token
+P -> V : Csrf::check(), in(loan_days, [7,14,21])
+V --> P : valid
+P -> C : borrow(userId, bookId, 14)
+C -> DB : BEGIN
+C -> DB : SELECT users ... FOR UPDATE
+C -> C : borrowBlocker(userId, bookId)
+note right of C : blocked? late book?\nfines > 20 EGP?\n3 books already?\nsame book?
+C -> BC : lockAvailable(bookId)
+BC -> DB : SELECT ... status='available' LIMIT 1 FOR UPDATE
+DB --> BC : copy B0002-01
+C -> BC : changeStatus(copy, available -> reserved)
+BC -> DB : UPDATE book_copies
+C -> LN : createPending(userId, copyId, 14)
+LN -> DB : INSERT loans (pending, pickup_deadline, due_date)
+LN -> DB : UPDATE loans SET code = 'LN-000011'
+C -> LOG : add('borrow', ...)
+LOG -> DB : INSERT activity_log
+C -> DB : COMMIT
+C --> P : loanId
+P --> Reader : 302 -> confirmation.php?loan=11
+Reader -> P : GET confirmation.php?loan=11
+P --> Reader : code, pickup deadline, return date
+@enduml

@@ -1,0 +1,154 @@
+@startuml
+!include _style.iuml
+title Class Diagram - includes/classes
+left to right direction
+skinparam nodesep 12
+skinparam ranksep 60
+hide empty members
+
+class Database <<Singleton>> {
+  - {static} instance : Database
+  - pdo : PDO
+  - __construct()
+  + {static} getInstance() : Database
+  + query(sql, params) : PDOStatement
+  + fetch(sql, params) : array
+  + fetchAll(sql, params) : array
+  + value(sql, params)
+  + insert(sql, params) : int
+  + execute(sql, params) : int
+  + transaction(callback)
+}
+
+abstract class Model {
+  # {static} table : string
+  # db : Database
+  + find(id) : array
+  + count() : int
+  + deleteById(id) : bool
+  # nullIfEmpty(value)
+}
+
+class User {
+  + findByEmail(email)
+  + create(data) : int
+  + updateProfile(id, data)
+  + changePassword(id, password)
+  + search(q, role, limit, offset)
+}
+class Category {
+  + allWithCounts()
+  + create(name, desc)
+  + hasBooks(id) : bool
+}
+class Book {
+  + search(filters, limit, offset)
+  + findDetailed(id)
+  + latest(n) / popular(n)
+  + create(data, cover) / update(...)
+  + hasLoans(id) : bool
+}
+class BookCopy {
+  + forBook(bookId)
+  + addCopies(bookId, count)
+  + lockAvailable(bookId)
+  + changeStatus(id, from, to) : bool
+}
+class Loan {
+  + findDetailed(id) / lock(id)
+  + forUser(userId, current)
+  + search(status, q, limit, offset)
+  + createPending(userId, copyId, days) : int
+  + currentCount(userId) / overdueCount(userId)
+}
+class Reservation {
+  + create(userId, bookId) : int
+  + firstWaiting(bookId)
+  + markFulfilled(id, loanId)
+  + waitingCount(bookId) : int
+}
+class Fine {
+  + create(loanId, userId, days, amount)
+  + unpaidTotal(userId) : float
+  + settle(id, status) : bool
+}
+class Message {
+  + create(data, userId)
+  + setRead(id, read)
+}
+class ActivityLog {
+  + add(userId, action, details)
+  + latest(n)
+}
+
+class Circulation <<Service>> {
+  + borrowBlocker(userId, bookId) : ?string
+  + borrow(userId, bookId, days) : int
+  + reserve(userId, bookId) : int
+  + renew(loanId, userId) : string
+  + cancelLoan(loanId, userId, staffId)
+  + issue(loanId, staffId) : string
+  + returnLoan(loanId, staffId) : array
+  + deskLoan(readerId, bookId, days, staffId)
+  + releaseCopy(copyId) : ?array
+  + expirePickups() : int
+}
+class LoanPolicy <<static>> {
+  + {static} daysLate(due, returned) : int
+  + {static} fineFor(days) : float
+  + {static} dueState(due) : string
+  + {static} describe(due) : array
+  + {static} dueDateFor(days, from) : string
+}
+class Report {
+  + summary(from, to)
+  + mostBorrowed(from, to, cat, n)
+  + overdueNow()
+  + lateReturns(from, to)
+  + byCategory(from, to)
+}
+class Auth <<static>> {
+  + {static} attempt(email, pass) : ?string
+  + {static} user() : ?array
+  + {static} requireLogin()
+  + {static} requireRole(roles)
+}
+class Validator {
+  - errors : array
+  + required() / email() / isbn()
+  + password() / matches() / integer()
+  + fails() : bool
+}
+package "Helpers" {
+  class Csrf <<static>>
+  class Flash <<static>>
+  class Paginator
+  class ImageUploader
+}
+Validator -[hidden]- Csrf
+Csrf -[hidden]- Flash
+Flash -[hidden]- Paginator
+Paginator -[hidden]- ImageUploader
+class LibraryException <<exception>>
+
+Model <|-- User
+Model <|-- Category
+Model <|-- Book
+Model <|-- BookCopy
+Model <|-- Loan
+Model <|-- Reservation
+Model <|-- Fine
+Model <|-- Message
+Model <|-- ActivityLog
+Model o--> Database : uses
+
+Circulation --> Loan
+Circulation --> BookCopy
+Circulation --> Reservation
+Circulation --> Fine
+Circulation --> ActivityLog
+Circulation ..> LoanPolicy
+Circulation ..> LibraryException : throws
+Report --> Database
+Auth ..> User
+@enduml

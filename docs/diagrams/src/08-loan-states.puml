@@ -1,0 +1,18 @@
+@startuml
+!include _style.iuml
+title State Diagram - the life of a loan
+[*] --> pending : reader books online\n(copy -> reserved)
+[*] --> active : desk loan
+pending --> active : librarian hands it over\n(due date = today + period)
+pending --> cancelled : reader / librarian cancels\nor pickup time (2 days) expires
+active --> active : renew once (+7 days)\nif not late and nobody waiting
+active --> returned : librarian takes it back\n(days late x 2 EGP = fine)
+returned --> [*]
+cancelled --> [*]
+state active {
+  [*] --> on_time
+  on_time --> close : 3 days or less left
+  close --> late : due date passed
+}
+note right of returned : the copy goes to the first\nreader on the waiting list,\nor back to the shelf
+@enduml

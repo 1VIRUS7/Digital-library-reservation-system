@@ -1,0 +1,63 @@
+@startuml
+!include _style.iuml
+title Draft ERD (phase 1)
+hide circle
+skinparam linetype ortho
+entity users {
+  * id <<PK>>
+  --
+  name, email, password, role
+  created_at
+}
+entity categories {
+  * id <<PK>>
+  --
+  name
+  created_at
+}
+entity books {
+  * id <<PK>>
+  --
+  category_id <<FK>>
+  title, author, isbn, description
+  created_at
+}
+entity book_copies {
+  * id <<PK>>
+  --
+  book_id <<FK>>
+  barcode, status
+  created_at
+}
+entity loans {
+  * id <<PK>>
+  --
+  user_id <<FK>>
+  copy_id <<FK>>
+  borrowed_at, due_date, returned_at
+  status (pending / active / returned)
+  created_at
+}
+entity reservations {
+  * id <<PK>>
+  --
+  user_id <<FK>>
+  book_id <<FK>>
+  status (waiting / done / cancelled)
+  created_at
+}
+entity fines {
+  * id <<PK>>
+  --
+  loan_id <<FK>>
+  days_late, amount, paid
+  created_at
+}
+categories ||--o{ books
+books ||--o{ book_copies
+users ||--o{ loans
+book_copies ||--o{ loans
+users ||--o{ reservations
+books ||--o{ reservations
+loans ||--o| fines
+@enduml
