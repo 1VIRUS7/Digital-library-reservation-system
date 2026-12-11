@@ -36,4 +36,15 @@ class AdminDashboardController extends AdminController
 
         $this->render('admin/dashboard', compact('activity', 'overdue', 'pending', 'tiles', 'pageTitle'));
     }
+
+    /**
+     * ajax/panel_counts.php - (Ajax) the numbers of the side-menu badges
+     * (bookings to hand over, late books, waiting lists, unpaid fines, unread
+     * messages). The panel asks for them every 30 seconds, so the badges stay
+     * up to date while the librarian works.
+     */
+    public function counts(): void
+    {
+        $this->json(['ok' => true, 'counts' => array_map('intval', (new Report())->panelCounts())]);
+    }
 }

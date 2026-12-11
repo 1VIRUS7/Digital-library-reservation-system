@@ -104,4 +104,24 @@ class AuthController extends Controller
         Flash::info('You have been logged out. See you soon!');
         redirect('index.php');
     }
+
+    /**
+     * ajax/check_email.php?email= - (Ajax) tells the register form, while the
+     * reader is typing, whether the email is valid and still free.
+     * The register form checks it again on the server when it is sent.
+     */
+    public function checkEmail(): void
+    {
+        $email = mb_strtolower(trim(query('email')));
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $this->json(['ok' => true, 'valid' => false, 'available' => false, 'message' => 'This is not a valid email yet.']);
+        }
+        $taken = (new User())->emailExists($email);
+        $this->json([
+            'ok'        => true,
+            'valid'     => true,
+            'available' => !$taken,
+            'message'   => $taken ? 'An account with this email already exists. Log in instead?' : 'Good, this email is free.',
+        ]);
+    }
 }

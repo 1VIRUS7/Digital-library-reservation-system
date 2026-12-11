@@ -94,6 +94,9 @@ class Auth
     public static function requireLogin(): void
     {
         if (!self::check()) {
+            if (is_ajax()) {
+                abort(401, 'Please log in first.');
+            }
             $_SESSION['intended'] = $_SERVER['REQUEST_URI'] ?? '';
             Flash::info('Please log in first.');
             redirect('login.php');

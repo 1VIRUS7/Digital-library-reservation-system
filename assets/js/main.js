@@ -5,14 +5,13 @@
      2. Confirm before deleting / cancelling
      3. Live return-date preview on the borrow form
      4. Show / hide password and a password strength hint
-     5. Live search suggestions (AJAX -> ajax/suggest.php)
+     5. (moved) every Ajax request is in assets/js/ajax.js
      6. Cover image preview before upload
      7. Character counters, print buttons, auto-hide success messages
+     8. Dark / light theme switch (remembered in localStorage)
    ===================================================================== */
 (function () {
     'use strict';
-
-    var base = document.body.getAttribute('data-base') || '';
 
     /* ---- 1. Form validation --------------------------------------- */
     function isbnIsValid(value) {
@@ -112,32 +111,6 @@
         });
     });
 
-    /* ---- 5. Live search suggestions (AJAX) ------------------------ */
-    document.querySelectorAll('.js-suggest').forEach(function (input) {
-        var list = document.getElementById(input.getAttribute('list'));
-        var timer = null;
-        if (!list || !window.fetch) { return; }
-        input.addEventListener('input', function () {
-            clearTimeout(timer);
-            var q = input.value.trim();
-            if (q.length < 2) { list.innerHTML = ''; return; }
-            timer = setTimeout(function () {
-                fetch(base + '/ajax/suggest.php?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json' } })
-                    .then(function (response) { return response.ok ? response.json() : []; })
-                    .then(function (books) {
-                        list.innerHTML = '';
-                        books.forEach(function (book) {
-                            var option = document.createElement('option');
-                            option.value = book.title;
-                            option.label = book.author;
-                            list.appendChild(option);
-                        });
-                    })
-                    .catch(function () { list.innerHTML = ''; });
-            }, 250);
-        });
-    });
-
     /* ---- 6. Cover preview + file checks before upload ------------- */
     document.querySelectorAll('input[type=file][data-preview]').forEach(function (input) {
         input.addEventListener('change', function () {
@@ -190,4 +163,21 @@
     if (window.location.hash === '#desk-loan' && window.jQuery) {
         window.jQuery('#desk-loan').collapse('show');
     }
+
+    /* ---- 8. Dark / light theme ------------------------------------ */
+    // The choice is saved in the browser (localStorage); the small script in
+    // layout/header.php applies it before the page is drawn.
+    document.querySelectorAll('.js-theme-toggle').forEach(function (button) {
+        var root = document.documentElement;
+        var sync = function () {
+            button.setAttribute('aria-pressed', root.getAttribute('data-theme') === 'dark' ? 'true' : 'false');
+        };
+        sync();
+        button.addEventListener('click', function () {
+            var dark = root.getAttribute('data-theme') !== 'dark';
+            if (dark) { root.setAttribute('data-theme', 'dark'); } else { root.removeAttribute('data-theme'); }
+            try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) { /* private mode */ }
+            sync();
+        });
+    });
 }());

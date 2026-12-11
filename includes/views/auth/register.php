@@ -26,8 +26,10 @@
                         </div>
                         <div class="form-group col-md-6">
                             <label for="email">Email <span class="text-danger">*</span></label>
-                            <input type="email" class="form-control<?= invalid($errors, 'email') ?>" id="email" name="email" value="<?= e(old('email')) ?>" required maxlength="150" autocomplete="email">
+                            <input type="email" class="form-control<?= invalid($errors, 'email') ?>" id="email" name="email" value="<?= e(old('email')) ?>" required maxlength="150" autocomplete="email"
+                                   data-check-url="<?= url('ajax/check_email.php') ?>" aria-describedby="email-check">
                             <?= field_error($errors, 'email') ?: '<div class="invalid-feedback">Please enter a valid email.</div>' ?>
+                            <small id="email-check" class="form-text" aria-live="polite"></small>
                         </div>
                     </div>
                     <div class="form-row">

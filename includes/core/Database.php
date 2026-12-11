@@ -33,8 +33,15 @@ class Database
         }
     }
 
+    /** No copies of the one connection (Singleton). */
     private function __clone()
     {
+    }
+
+    /** No second object made from a serialized copy either (Singleton). */
+    public function __wakeup()
+    {
+        throw new LogicException('The database connection is a Singleton and cannot be unserialized.');
     }
 
     public static function getInstance(): Database

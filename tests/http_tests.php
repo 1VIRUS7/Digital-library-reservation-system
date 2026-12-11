@@ -1,8 +1,8 @@
 <?php
 /**
  * End-to-end HTTP tests: plays the guest, reader, librarian and admin against
- * a running copy of the site (46 cases, the source of the test table in the
- * phase 2 report).
+ * a running copy of the site (53 cases, the source of the test table in the
+ * phase 2 report). T47-T53 test the Ajax answers (JSON).
  *
  * WARNING: the tests change the data. Import sql/database.sql BEFORE running
  * them, and import it again AFTER, to get the clean sample data back.
@@ -24,13 +24,14 @@ class Client
     public string $last = '';
     public int $code = 0;
     public string $location = '';
+    public array $headers = [];          // e.g. ['X-Requested-With: XMLHttpRequest'] to act like ajax.js
     public function __construct(public string $base) { $this->jar = tempnam(sys_get_temp_dir(), 'jar'); }
     public function req(string $method, string $path, array $data = [], bool $follow = true, array $files = []): string
     {
         $ch = curl_init($this->base . '/' . ltrim($path, '/'));
         curl_setopt_array($ch, [
             CURLOPT_RETURNTRANSFER => true, CURLOPT_COOKIEJAR => $this->jar, CURLOPT_COOKIEFILE => $this->jar,
-            CURLOPT_FOLLOWLOCATION => $follow, CURLOPT_HEADER => false,
+            CURLOPT_FOLLOWLOCATION => $follow, CURLOPT_HEADER => false, CURLOPT_HTTPHEADER => $this->headers,
         ]);
         if ($method === 'POST') {
             curl_setopt($ch, CURLOPT_POST, true);
@@ -237,6 +238,36 @@ $h = $g->post('contact.php', ['name' => 'Al', 'email' => 'bad', 'subject' => '',
 tc('T44', 'Contact form with bad input shows 4 errors', has($h, 'fix the 4 errors'));
 $h = $g->post('contact.php', ['name' => 'Visitor Test', 'email' => 'visitor@example.com', 'subject' => 'Question', 'body' => 'Is the library open on Friday?']);
 tc('T45', 'Contact form saves the message for the librarian', has($h, 'Thank you') && db("SELECT COUNT(*) c FROM messages WHERE email='visitor@example.com'")[0]['c'] == 1);
+
+// ---------------------------------------------------------------- Ajax (assets/js/ajax.js -> ajax/*.php)
+$xhr = ['X-Requested-With: XMLHttpRequest'];
+$j = json_decode($g->get('ajax/catalogue.php?q=algorithms'), true);
+tc('T47', 'AJAX live catalogue: JSON with only the results table (no layout)', ($j['ok'] ?? false) && $j['total'] === 1
+    && has($j['html'], 'Introduction to Algorithms') && !has($j['html'], 'navbar'));
+$taken = json_decode($g->get('ajax/check_email.php?email=student@library.test'), true);
+$free  = json_decode($g->get('ajax/check_email.php?email=nobody.yet@library.test'), true);
+tc('T48', 'AJAX email check: a used email is reported, a new one is free', ($taken['available'] ?? true) === false && ($free['available'] ?? false) === true);
+$o = new Client($base);
+$o->login('omar@library.test', 'Student@123');
+$o->headers = $xhr;
+$omarLoan = db("SELECT l.id FROM loans l JOIN users u ON u.id = l.user_id WHERE u.email = 'omar@library.test' AND l.status = 'active' AND l.renew_count = 0")[0]['id'] ?? 0;
+$j = json_decode($o->post('ajax/renew.php', ['loan_id' => (string) $omarLoan], 'my.php'), true);
+tc('T49', 'AJAX renew: the loan is renewed and the new date comes back as JSON', ($j['ok'] ?? false) && isset($j['due_date'])
+    && db("SELECT renew_count FROM loans WHERE id = " . (int) $omarLoan)[0]['renew_count'] == 1, $j['message'] ?? '');
+$j = json_decode($s->post('ajax/renew.php', ['loan_id' => '1'], 'my.php'), true);
+tc('T50', 'AJAX renew of a loan renewed before: refused with a JSON error (422)', $s->code === 422 && ($j['ok'] ?? true) === false && has($j['message'] ?? '', 'already renewed'));
+$x = new Client($base);
+$x->headers = $xhr;
+$j = json_decode($x->req('POST', 'ajax/renew.php', ['loan_id' => '1']), true);
+tc('T51', 'AJAX request without login: 401 with a JSON message, not a page', $x->code === 401 && ($j['ok'] ?? true) === false);
+$msgId = db('SELECT id FROM messages WHERE is_read = 0 ORDER BY id LIMIT 1')[0]['id'] ?? 0;
+$j = json_decode($l->post('ajax/message_read.php', ['id' => (string) $msgId, 'action' => 'read'], 'admin/messages.php'), true);
+$unread = db('SELECT COUNT(*) c FROM messages WHERE is_read = 0')[0]['c'];
+tc('T52', 'AJAX mark message as read: saved, and the new unread count is returned', ($j['is_read'] ?? false) === true
+    && (int) ($j['counts']['unread'] ?? -1) === (int) $unread && db('SELECT is_read FROM messages WHERE id = ' . (int) $msgId)[0]['is_read'] == 1);
+$j = json_decode($l->get('ajax/panel_counts.php'), true);
+$s->get('ajax/panel_counts.php');
+tc('T53', 'AJAX panel badges: the librarian gets the counts, a reader is refused (403)', ($j['ok'] ?? false) && isset($j['counts']['pending']) && $s->code === 403);
 
 // logout
 $h = $s->post('logout.php', [], 'index.php');

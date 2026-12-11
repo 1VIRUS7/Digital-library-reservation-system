@@ -36,4 +36,30 @@ class AdminMessageController extends AdminController
 
         $this->render('admin/messages', compact('filter', 'paginator', 'rows', 'pageTitle'));
     }
+
+    /**
+     * ajax/message_read.php - (Ajax, POST) marks a contact message as read or
+     * unread without reloading, and sends back the new number of unread messages
+     * for the badge in the side menu.
+     */
+    public function toggleRead(): void
+    {
+        if (!is_post()) {
+            abort(405, 'Use POST.');
+        }
+        Csrf::check();
+        $messages = new Message();
+        $id       = post_int('id');
+        $read     = ($_POST['action'] ?? '') === 'read';
+        if (!$messages->find($id)) {
+            abort(404, 'Message not found.');
+        }
+        $messages->setRead($id, $read);
+        $this->json([
+            'ok'      => true,
+            'is_read' => $read,
+            'message' => 'Message marked as ' . ($read ? 'read' : 'unread') . '.',
+            'counts'  => (new Report())->panelCounts(),
+        ]);
+    }
 }

@@ -33,6 +33,14 @@ class View
         require self::file('partials/' . $name);
     }
 
+    /** Returns a partial as a string instead of showing it (used to send HTML to Ajax). */
+    public static function capture(string $name, array $data = []): string
+    {
+        ob_start();
+        self::partial($name, $data);
+        return (string) ob_get_clean();
+    }
+
     private static function file(string $template): string
     {
         $file = self::DIR . $template . '.php';

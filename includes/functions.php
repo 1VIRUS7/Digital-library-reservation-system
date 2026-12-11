@@ -67,10 +67,22 @@ function redirect(string $path): void
 }
 
 /** Shows an error page (403, 404, 500 ...) inside the normal layout and stops. */
+/** True when JavaScript asked for the page (an Ajax request sent by assets/js/ajax.js). */
+function is_ajax(): bool
+{
+    return ($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest';
+}
+
 function abort(int $code, string $message = '', string $title = ''): void
 {
+    if (is_ajax()) {                     // an Ajax request gets the error as JSON, not as a page
+        http_response_code($code);
+        header('Content-Type: application/json; charset=utf-8');
+        echo json_encode(['ok' => false, 'message' => $message !== '' ? $message : 'Error ' . $code]);
+        exit;
+    }
     http_response_code($code);   // only standard codes: Apache turns unknown codes into 500
-    $titles = [403 => 'Access denied', 404 => 'Page not found', 500 => 'Something went wrong'];
+    $titles = [401 => 'Please log in', 403 => 'Access denied', 404 => 'Page not found', 500 => 'Something went wrong'];
     View::render('errors/error', [
         'pageTitle' => $title !== '' ? $title : ($titles[$code] ?? 'Error'),
         'errorCode' => $code,

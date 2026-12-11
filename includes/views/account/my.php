@@ -57,7 +57,7 @@
     <?php else: ?>
         <div class="loan-list mb-5">
             <?php foreach ($current as $loan): $state = $loan['due']['state'] ?? 'pending'; ?>
-                <div class="card loan-card loan-<?= e($state) ?> mb-3">
+                <div class="card loan-card loan-<?= e($state) ?> mb-3" data-loan-id="<?= (int) $loan['id'] ?>">
                     <div class="card-body">
                         <div class="row align-items-center">
                             <div class="col-auto"><?= book_cover(['id' => $loan['book_id'], 'title' => $loan['title'], 'cover' => $loan['cover']], 'xs') ?></div>
@@ -77,9 +77,9 @@
                             </div>
                             <div class="col-md-3 mt-2 mt-md-0">
                                 <div class="small text-muted">Return date</div>
-                                <div class="font-weight-bold"><?= format_date($loan['due_date'], 'D d M Y') ?></div>
+                                <div class="font-weight-bold js-due-date"><?= format_date($loan['due_date'], 'D d M Y') ?></div>
                                 <?php if ($loan['due']): ?>
-                                    <span class="badge badge-<?= e($loan['due']['color']) ?> due-badge"><?= e($loan['due']['label']) ?>: <?= e($loan['due']['text']) ?></span>
+                                    <span class="badge badge-<?= e($loan['due']['color']) ?> due-badge js-due-badge"><?= e($loan['due']['label']) ?>: <?= e($loan['due']['text']) ?></span>
                                     <?php if ($loan['due']['fine'] > 0): ?><div class="small text-danger mt-1">Fine so far: <?= money($loan['due']['fine']) ?></div><?php endif; ?>
                                 <?php else: ?>
                                     <span class="small text-muted">counted from pickup</span>
@@ -89,7 +89,8 @@
                                 <?php if ($loan['status'] === 'active' && (int) $loan['waiting_count'] > 0): ?>
                                     <span class="small text-muted d-inline-block" style="max-width:160px">No renewal: <?= plural((int) $loan['waiting_count'], 'reader') ?> waiting for this book</span>
                                 <?php elseif ($loan['status'] === 'active' && (int) $loan['renew_count'] < MAX_RENEWALS && $loan['due']['state'] !== LoanPolicy::LATE): ?>
-                                    <form method="post" action="<?= url('my.php?tab=loans') ?>" class="d-inline">
+                                    <form method="post" action="<?= url('my.php?tab=loans') ?>" class="d-inline js-ajax-renew"
+                                          data-ajax-url="<?= url('ajax/renew.php') ?>">
                                         <?= Csrf::field() ?>
                                         <input type="hidden" name="action" value="renew">
                                         <input type="hidden" name="loan_id" value="<?= (int) $loan['id'] ?>">

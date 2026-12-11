@@ -84,8 +84,9 @@ There is no build step: edit a file in `D:\xampp\htdocs\library-system` (VS Code
 | Database host / user / password / port      | `includes/db.php` |
 | Library rules (loan days, fine per day, ...) | `includes/config.php` |
 | Show PHP errors while developing            | `APP_DEBUG` in `includes/config.php` |
-| Styles                                      | `assets/css/main.css` |
-| JavaScript                                  | `assets/js/main.js` |
+| Styles (light + dark theme)                 | `assets/css/main.css` |
+| JavaScript                                  | `assets/js/main.js` (forms, theme), `assets/js/ajax.js` (every Ajax request) |
+| Ajax answers (JSON)                         | `ajax/` (each file calls a controller method) |
 | Tables and sample data                      | `sql/database.sql` |
 | Public / reader pages                       | `index.php`, `list.php`, `details.php`, `borrow.php`, `my.php`, ... |
 | Librarian / admin panel (addresses)         | `admin/` |
@@ -126,4 +127,4 @@ D:\xampp\php\php.exe tests\unit_tests.php
 D:\xampp\php\php.exe tests\http_tests.php http://localhost/library-system
 ```
 
-`unit_tests.php` runs 28 tests of the delay / fine rules and the form validation. `http_tests.php` runs 46 tests on the real pages and **changes the data**, so import `sql/database.sql` again before and after.
+`unit_tests.php` runs 33 tests of the delay / fine rules, the form validation and the Database Singleton. `http_tests.php` runs 53 tests on the real pages and the Ajax answers, and **changes the data**, so import `sql/database.sql` again before and after. `singleton_demo.php` shows that every part of the site gets the same database object.

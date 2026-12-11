@@ -110,4 +110,34 @@ class AccountController extends Controller
             'tab', 'tabs', 'unpaid', 'user', 'waitingCount', 'pageTitle'
         ));
     }
+
+    /**
+     * ajax/renew.php - (Ajax, POST) renews one of my loans by RENEW_DAYS days
+     * and sends back the new return date and colour, so "My loans" changes
+     * without reloading. The same rules as the normal form are used
+     * (Circulation::renew), and the CSRF token is checked.
+     */
+    public function renew(): void
+    {
+        Auth::requireLogin();
+        if (!is_post()) {
+            abort(405, 'Use POST.');
+        }
+        Csrf::check();
+
+        try {
+            $newDue = (new Circulation())->renew(post_int('loan_id'), (int) $this->user['id']);
+        } catch (LibraryException $e) {
+            $this->json(['ok' => false, 'message' => $e->getMessage()], 422);
+        }
+        $due = LoanPolicy::describe($newDue);
+        $this->json([
+            'ok'       => true,
+            'message'  => 'Renewed. The new return date is ' . format_date($newDue, 'l d M Y') . '.',
+            'due_date' => format_date($newDue, 'D d M Y'),
+            'state'    => $due['state'],
+            'color'    => $due['color'],
+            'badge'    => $due['label'] . ': ' . $due['text'],
+        ]);
+    }
 }

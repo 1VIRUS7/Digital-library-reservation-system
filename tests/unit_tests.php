@@ -1,7 +1,8 @@
 <?php
 /**
  * tests/unit_tests.php - small unit tests for the rules that do not need
- * the database: the delay / fine calculation (LoanPolicy) and the Validator.
+ * the database: the delay / fine calculation (LoanPolicy), the Validator and
+ * the shape of the Database Singleton.
  *
  * Run from the project folder:   php tests/unit_tests.php
  * (On XAMPP Windows:  C:\xampp\php\php.exe tests\unit_tests.php)
@@ -9,6 +10,7 @@
 require_once __DIR__ . '/../includes/config.php';
 require_once __DIR__ . '/../includes/models/LoanPolicy.php';
 require_once __DIR__ . '/../includes/core/Validator.php';
+require_once __DIR__ . '/../includes/core/Database.php';
 date_default_timezone_set(APP_TIMEZONE);
 
 $passed = 0;
@@ -65,6 +67,19 @@ $v = new Validator(['n' => '25', 'm' => 'x']);
 $v->integer('n', 'N', 1, 20)->integer('m', 'M');
 check('number above the maximum fails', true, isset($v->errors()['n']));
 check('text is not a number', true, isset($v->errors()['m']));
+
+echo "\nDatabase (Singleton pattern)\n";
+$class = new ReflectionClass('Database');
+check('the constructor is private (no "new Database()")', true, $class->getConstructor()->isPrivate());
+check('__clone is private (no copies)', true, $class->getMethod('__clone')->isPrivate());
+check('getInstance() is public and static', true, $class->getMethod('getInstance')->isStatic() && $class->getMethod('getInstance')->isPublic());
+check('the one object is kept in a private static property', true, $class->getProperty('instance')->isStatic() && $class->getProperty('instance')->isPrivate());
+try {
+    $made = new Database();
+} catch (Error $e) {
+    $made = null;
+}
+check('"new Database()" from outside is refused', null, $made);
 
 echo "\n$passed passed, $failed failed\n";
 exit($failed === 0 ? 0 : 1);

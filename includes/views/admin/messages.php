@@ -20,7 +20,8 @@
                     <div class="small text-muted mb-2"><?= e($msg['name']) ?> &lt;<a href="mailto:<?= e($msg['email']) ?>"><?= e($msg['email']) ?></a>&gt;<?= $msg['user_id'] ? ' &middot; registered user' : '' ?> &middot; <?= format_datetime($msg['created_at']) ?></div>
                 </div>
                 <div class="text-nowrap">
-                    <form method="post" action="<?= e(url('admin/messages.php' . ($filter ? '?filter=unread' : ''))) ?>" class="d-inline">
+                    <form method="post" action="<?= e(url('admin/messages.php' . ($filter ? '?filter=unread' : ''))) ?>" class="d-inline js-ajax-read"
+                          data-ajax-url="<?= url('ajax/message_read.php') ?>">
                         <?= Csrf::field() ?><input type="hidden" name="id" value="<?= (int) $msg['id'] ?>">
                         <input type="hidden" name="action" value="<?= $msg['is_read'] ? 'unread' : 'read' ?>">
                         <button class="btn btn-sm btn-outline-primary" type="submit">Mark as <?= $msg['is_read'] ? 'unread' : 'read' ?></button>

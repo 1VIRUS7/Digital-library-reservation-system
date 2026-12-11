@@ -1,8 +1,8 @@
 <?php
 /**
- * CatalogueController - the catalogue: the search page (list.php),
- * the page of one book (details.php) and the Ajax search suggestions
- * (ajax/suggest.php).
+ * CatalogueController - the catalogue: the search page (list.php), the
+ * page of one book (details.php) and two Ajax answers: the live results
+ * (ajax/catalogue.php) and the search suggestions (ajax/suggest.php).
  */
 class CatalogueController extends Controller
 {
@@ -12,6 +12,31 @@ class CatalogueController extends Controller
      */
     public function index(): void
     {
+        $data = $this->search();
+        $data['categories'] = (new Category())->options();
+        $data['pageTitle']  = 'Catalogue';
+
+        $this->render('catalogue/list', $data);
+    }
+
+    /**
+     * ajax/catalogue.php - (Ajax) the same search, but it sends back only the
+     * results table as HTML, so the page changes while the reader types or picks
+     * a filter, without reloading.
+     */
+    public function results(): void
+    {
+        $data = $this->search();
+        $this->json([
+            'ok'    => true,
+            'total' => $data['paginator']->total,
+            'html'  => View::capture('catalogue_results', $data),
+        ]);
+    }
+
+    /** Reads the filters from the address (GET) and asks the Book model for one page of results. */
+    private function search(): array
+    {
         $filters = [
             'q'            => mb_substr(query('q'), 0, 100),
             'category'     => query_int('category'),
@@ -19,21 +44,16 @@ class CatalogueController extends Controller
             'sort'         => array_key_exists(query('sort'), Book::SORTS) ? query('sort') : 'title',
         ];
 
-        $bookModel  = new Book();
-        $categories = (new Category())->options();
+        $bookModel = new Book();
 
         // First count, then fetch only the rows of the current page.
-        [, $total]   = $bookModel->search($filters, 1, 0);
-        $paginator   = new Paginator($total, PER_PAGE, query_int('page', 1));
-        [$books]     = $bookModel->search($filters, $paginator->perPage, $paginator->offset());
+        [, $total] = $bookModel->search($filters, 1, 0);
+        $paginator = new Paginator($total, PER_PAGE, query_int('page', 1));
+        [$books]   = $bookModel->search($filters, $paginator->perPage, $paginator->offset());
 
         $hasFilters = $filters['q'] !== '' || $filters['category'] || $filters['availability'] !== '';
 
-        $pageTitle = 'Catalogue';
-
-        $this->render('catalogue/list', compact(
-            'books', 'categories', 'filters', 'hasFilters', 'paginator', 'pageTitle'
-        ));
+        return compact('filters', 'paginator', 'books', 'hasFilters');
     }
 
     /**

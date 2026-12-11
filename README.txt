@@ -92,6 +92,17 @@ Librarian (librarian@library.test):
   - Reports: most borrowed books, late books, late returns, CSV export.
 Admin (admin@library.test): everything above + Users (add, edit, block,
   delete, change role).
+Everyone: the moon button in the top bar switches to the dark theme
+  (the browser remembers it).
+
+AJAX (the page changes without reloading - all in assets/js/ajax.js)
+  1. Catalogue: suggestions while typing a title   ajax/suggest.php
+  2. Catalogue: the results change while typing
+     or choosing a filter (no Search click needed)  ajax/catalogue.php
+  3. Create account: "this email is free / used"    ajax/check_email.php
+  4. My loans: "Renew +7 days"                      ajax/renew.php
+  5. Panel > Messages: "Mark as read / unread"      ajax/message_read.php
+  6. Panel side menu: the badges update every 30 s  ajax/panel_counts.php
 
 
 FOLDERS
@@ -121,10 +132,11 @@ FOLDERS
                          ImageUploader, LibraryException
   includes/              config.php, db.php, auth.php, functions.php,
                          init.php (loads everything, every page needs it)
-  assets/           css/main.css, js/main.js, img/, uploads/covers/,
+  assets/           css/main.css (light + dark theme), js/main.js,
+                    js/ajax.js (every Ajax request), img/, uploads/covers/,
                     vendor/ (Bootstrap 4.6.1 and jQuery 3.6.0)
   sql/database.sql  the tables + sample data (5-10 rows in each table)
-  tests/            unit_tests.php and http_tests.php
+  tests/            unit_tests.php, http_tests.php, singleton_demo.php
   docs/             screenshots/ (10 pictures), diagrams/ (UML + ERD),
                     reports/ (phase 1 and phase 2, PDF + Word).
 
@@ -132,11 +144,16 @@ FOLDERS
 TESTS (optional, from the project folder in a command window)
 ----------------------------------------------------------------------
   C:\xampp\php\php.exe tests\unit_tests.php
-      28 tests of the delay / fine rules and the form validation.
+      33 tests of the delay / fine rules, the form validation and the
+      Database Singleton.
 
   C:\xampp\php\php.exe tests\http_tests.php http://localhost/library-system
-      46 tests on the real pages (reader, librarian, admin).
+      53 tests on the real pages and the Ajax answers (reader,
+      librarian, admin).
       It CHANGES the data: import sql\database.sql again before and after.
+
+  C:\xampp\php\php.exe tests\singleton_demo.php
+      shows that every part of the site gets the SAME database object.
 
 
 IF SOMETHING GOES WRONG
