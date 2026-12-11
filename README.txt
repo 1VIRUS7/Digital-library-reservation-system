@@ -144,8 +144,9 @@ FOLDERS
                     in each table, as the course guide asks. Import it
                     instead if a short data set is wanted.
   tests/            unit_tests.php, http_tests.php, singleton_demo.php
-  docs/             screenshots/ (10 pictures), diagrams/ (UML + ERD),
-                    reports/ (phase 1 and phase 2, PDF + Word).
+  docs/             screenshots/ (10 pictures), diagrams/ (UML + ERD + MVC),
+                    reports/ (phase 1 and phase 2, PDF + Word),
+                    Grading-Proof-Group46.pdf (proof of each grading item).
 
 
 TESTS (optional, from the project folder in a command window)

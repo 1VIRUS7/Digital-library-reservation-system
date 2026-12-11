@@ -1,0 +1,101 @@
+@startuml
+!include _style.iuml
+title MVC structure - Controllers (includes/controllers) and Views (includes/views)
+left to right direction
+skinparam nodesep 10
+skinparam ranksep 50
+hide empty members
+
+package "Entry files = the addresses (2 lines each)" {
+  class "index.php, list.php, details.php,\nborrow.php, my.php, login.php ..." as Pages <<entry>>
+  class "admin/*.php" as AdminPages <<entry>>
+  class "ajax/*.php (JSON)" as AjaxPages <<entry>>
+}
+
+abstract class Controller {
+  # user : ?array
+  + __construct()
+  # render(view, data)
+  # json(payload, status)
+}
+abstract class AdminController {
+  # roles = [librarian, admin]
+  + __construct() : Auth::requireRole(roles)
+  # render(view, data) : panel layout + badges
+}
+class View <<static>> {
+  + {static} render(template, data)
+  + {static} partial(name, data)
+  + {static} capture(name, data) : string
+}
+
+class HomeController {
+  + index()
+}
+class CatalogueController {
+  + index() / show()
+  + results() : JSON
+  + suggest() : JSON
+}
+class BorrowController {
+  + create() / confirmation()
+}
+class AccountController {
+  + index()
+  + renew() : JSON
+}
+class AuthController {
+  + login() / register() / logout()
+  + checkEmail() : JSON
+}
+class PageController {
+  + about() / contact()
+}
+
+class AdminDashboardController {
+  + index()
+  + counts() : JSON
+}
+class "AdminBookController\nAdminCategoryController\nAdminCopyController\nAdminLoanController\nAdminReservationController\nAdminFineController\nAdminReportController" as AdminCrud {
+  + index()
+}
+class AdminMessageController {
+  + index()
+  + toggleRead() : JSON
+}
+class AdminUserController {
+  # roles = [admin]
+  + index()
+}
+
+package "Views (HTML only)" {
+  class "layout/header, layout/footer" as Layout <<view>>
+  class "home, catalogue, borrow, account,\nauth, pages, admin, errors" as Templates <<view>>
+  class "partials/book_card, catalogue_results,\nadmin_nav" as Partials <<view>>
+}
+package "Models (SQL only)" as M {
+  class "Book, User, Loan, Reservation, Fine,\nCategory, BookCopy, Message, Report,\nCirculation, ActivityLog" as Models <<model>>
+}
+
+Pages ..> Controller : calls
+AdminPages ..> AdminController : calls
+AjaxPages ..> Controller : calls
+
+Controller <|-- HomeController
+Controller <|-- CatalogueController
+Controller <|-- BorrowController
+Controller <|-- AccountController
+Controller <|-- AuthController
+Controller <|-- PageController
+Controller <|-- AdminController
+AdminController <|-- AdminDashboardController
+AdminController <|-- AdminCrud
+AdminController <|-- AdminMessageController
+AdminController <|-- AdminUserController
+
+Controller ..> Models : asks for data
+Controller ..> View : render()
+View ..> Layout
+View ..> Templates
+View ..> Partials
+@enduml

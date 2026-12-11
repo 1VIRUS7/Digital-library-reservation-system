@@ -3,7 +3,7 @@
 title Sequence Diagram - Borrow a book
 autonumber
 actor Reader
-participant "borrow.php" as P
+participant "borrow.php ->\nBorrowController" as P
 participant "Csrf / Validator" as V
 participant "Circulation" as C
 participant "BookCopy" as BC

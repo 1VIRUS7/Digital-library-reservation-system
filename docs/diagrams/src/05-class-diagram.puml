@@ -1,6 +1,6 @@
 @startuml
 !include _style.iuml
-title Class Diagram - includes/classes
+title Class Diagram - Models (includes/models) and core classes (includes/core)
 left to right direction
 skinparam nodesep 12
 skinparam ranksep 60
@@ -10,6 +10,8 @@ class Database <<Singleton>> {
   - {static} instance : Database
   - pdo : PDO
   - __construct()
+  - __clone()
+  + __wakeup() : throws
   + {static} getInstance() : Database
   + query(sql, params) : PDOStatement
   + fetch(sql, params) : array

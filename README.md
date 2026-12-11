@@ -6,7 +6,7 @@ Readers search the catalogue, book a free copy online, pick it up at the desk, r
 
 Built with HTML5, CSS3, Bootstrap 4.6.1, jQuery 3.6.0 (local files, no CDN), JavaScript, PHP 8 (object-oriented, no framework) and MySQL / MariaDB on XAMPP.
 
-The full course README (team members, what to try, troubleshooting) is in [README.txt](README.txt). The reports, screenshots and UML / ERD diagrams are in [docs/](docs/).
+The full course README (team members, what to try, troubleshooting) is in [README.txt](README.txt). The reports, screenshots and UML / ERD diagrams are in [docs/](docs/). The proof of each grading item (what it does, where the code is, how to try it, screenshots) is [docs/Grading-Proof-Group46.pdf](docs/Grading-Proof-Group46.pdf).
 
 ---
 

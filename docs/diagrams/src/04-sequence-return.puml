@@ -3,7 +3,7 @@
 title Sequence Diagram - Return a late book (delay, fine and waiting list)
 autonumber
 actor Librarian
-participant "manage_loans.php" as P
+participant "admin/manage_loans.php ->\nAdminLoanController" as P
 participant "Circulation" as C
 participant "LoanPolicy" as LP
 participant "Fine" as F
