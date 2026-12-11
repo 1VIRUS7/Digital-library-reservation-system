@@ -96,13 +96,31 @@ Admin (admin@library.test): everything above + Users (add, edit, block,
 
 FOLDERS
 ----------------------------------------------------------------------
+  The code follows the MVC pattern (Model - View - Controller):
+
   index.php, list.php, details.php, borrow.php, confirmation.php, my.php,
   login.php, register.php, logout.php, about.php, contact.php
-                    the public and reader pages
-  ajax/             search suggestions (JSON)
-  admin/            the librarian / admin panel
-  includes/         config.php, db.php, auth.php, header.php, footer.php,
-                    functions.php, init.php and classes/ (21 PHP classes)
+                    the addresses (URLs) of the public and reader pages.
+                    Each one only calls its controller, for example
+                    list.php -> CatalogueController::index()
+  ajax/             the Ajax addresses (they answer with JSON)
+  admin/            the addresses of the librarian / admin panel
+  includes/models/       M: one class per table + the library rules
+                         (User, Book, BookCopy, Loan, Reservation, Fine,
+                         Category, Message, ActivityLog, Report,
+                         Circulation, LoanPolicy, Model = the parent)
+  includes/views/        V: the HTML templates (layout/, partials/,
+                         home/, catalogue/, borrow/, account/, auth/,
+                         pages/, admin/, errors/) - no queries in them
+  includes/controllers/  C: HomeController, CatalogueController,
+                         BorrowController, AccountController,
+                         AuthController, PageController and admin/
+                         (AdminController + one controller per panel page)
+  includes/core/         the base code: Database (Singleton), Controller,
+                         View, Auth, Csrf, Flash, Validator, Paginator,
+                         ImageUploader, LibraryException
+  includes/              config.php, db.php, auth.php, functions.php,
+                         init.php (loads everything, every page needs it)
   assets/           css/main.css, js/main.js, img/, uploads/covers/,
                     vendor/ (Bootstrap 4.6.1 and jQuery 3.6.0)
   sql/database.sql  the tables + sample data (5-10 rows in each table)

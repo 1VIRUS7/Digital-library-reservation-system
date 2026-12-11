@@ -1,7 +1,7 @@
 <?php
 /**
  * auth.php - starts the session safely and loads the logged-in user.
- * The login / role checks themselves are in classes/Auth.php.
+ * The login / role checks themselves are in core/Auth.php.
  */
 if (session_status() === PHP_SESSION_NONE) {
     session_name('DLRS_SESSION');

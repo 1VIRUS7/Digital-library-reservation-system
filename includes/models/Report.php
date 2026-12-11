@@ -13,6 +13,19 @@ class Report
         $this->db = Database::getInstance();
     }
 
+    /** The numbers in the badges of the panel side menu (things that need the staff). */
+    public function panelCounts(): array
+    {
+        return $this->db->fetch(
+            "SELECT (SELECT COUNT(*) FROM loans WHERE status = 'pending') AS pending,
+                    (SELECT COUNT(*) FROM loans WHERE status = 'active' AND due_date < ?) AS overdue,
+                    (SELECT COUNT(*) FROM reservations WHERE status = 'waiting') AS waiting,
+                    (SELECT COUNT(*) FROM fines WHERE status = 'unpaid') AS unpaid,
+                    (SELECT COUNT(*) FROM messages WHERE is_read = 0) AS unread",
+            [LoanPolicy::today()->format('Y-m-d')]
+        );
+    }
+
     private function range(string $from, string $to): array
     {
         $end = (new DateTimeImmutable($to))->modify('+1 day')->format('Y-m-d');

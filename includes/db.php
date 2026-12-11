@@ -18,6 +18,6 @@ define('DB_NAME', 'library_db');
 define('DB_USER', 'root');
 define('DB_PASS', '');
 
-require_once __DIR__ . '/classes/Database.php';
+require_once __DIR__ . '/core/Database.php';
 
 $db = Database::getInstance();

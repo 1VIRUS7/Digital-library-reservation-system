@@ -9,11 +9,18 @@ date_default_timezone_set(APP_TIMEZONE);
 error_reporting(E_ALL);
 ini_set('display_errors', APP_DEBUG ? '1' : '0');
 
-// Load a class file automatically the first time the class is used.
+// MVC folders. A class file is loaded automatically the first time the class is used.
+//   core/        Database (Singleton), Auth, Validator, View, Controller ... (the base code)
+//   models/      M: one class per table + the library rules (User, Book, Loan, Circulation ...)
+//   controllers/ C: one class per group of pages (admin/ = the librarian / admin panel)
+//   views/       V: the HTML templates (not classes, shown by View::render)
 spl_autoload_register(function (string $class): void {
-    $file = __DIR__ . '/classes/' . $class . '.php';
-    if (is_file($file)) {
-        require_once $file;
+    foreach (['core', 'models', 'controllers', 'controllers/admin'] as $folder) {
+        $file = __DIR__ . '/' . $folder . '/' . $class . '.php';
+        if (is_file($file)) {
+            require_once $file;
+            return;
+        }
     }
 });
 

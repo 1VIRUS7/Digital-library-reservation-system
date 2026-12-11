@@ -71,12 +71,11 @@ function abort(int $code, string $message = '', string $title = ''): void
 {
     http_response_code($code);   // only standard codes: Apache turns unknown codes into 500
     $titles = [403 => 'Access denied', 404 => 'Page not found', 500 => 'Something went wrong'];
-    $pageTitle   = $title !== '' ? $title : ($titles[$code] ?? 'Error');
-    $errorCode   = $code;
-    $errorText   = $message !== '' ? $message : 'The page you are looking for does not exist.';
-    require __DIR__ . '/header.php';
-    require __DIR__ . '/error_page.php';
-    require __DIR__ . '/footer.php';
+    View::render('errors/error', [
+        'pageTitle' => $title !== '' ? $title : ($titles[$code] ?? 'Error'),
+        'errorCode' => $code,
+        'errorText' => $message !== '' ? $message : 'The page you are looking for does not exist.',
+    ]);
     exit;
 }
 

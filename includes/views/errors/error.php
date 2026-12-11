@@ -1,4 +1,4 @@
-<?php /* Body of the error page, used by abort() in functions.php */ ?>
+<?php /* errors/error.php - the error page (403, 404 ...), shown by abort() in functions.php */ ?>
 <div class="row justify-content-center my-5">
     <div class="col-md-8 col-lg-6 text-center">
         <div class="error-code"><?= (int) $errorCode ?></div>

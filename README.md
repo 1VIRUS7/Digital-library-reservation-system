@@ -88,8 +88,13 @@ There is no build step: edit a file in `D:\xampp\htdocs\library-system` (VS Code
 | JavaScript                                  | `assets/js/main.js` |
 | Tables and sample data                      | `sql/database.sql` |
 | Public / reader pages                       | `index.php`, `list.php`, `details.php`, `borrow.php`, `my.php`, ... |
-| Librarian / admin panel                     | `admin/` |
-| Classes (Book, Loan, Fine, Circulation, ...) | `includes/classes/` |
+| Librarian / admin panel (addresses)         | `admin/` |
+| **M**odels: one class per table (Book, Loan, Fine, Circulation, ...) | `includes/models/` |
+| **V**iews: the HTML of every page            | `includes/views/` |
+| **C**ontrollers: the logic of every page     | `includes/controllers/` (panel: `includes/controllers/admin/`) |
+| Base classes (Database, Controller, View, Auth, Validator, ...) | `includes/core/` |
+
+The code follows the **MVC** pattern. A page file such as `list.php` is only the address: it calls `CatalogueController::index()`, which reads the request, asks the models for the data and gives it to the view `includes/views/catalogue/list.php`.
 
 The data you add in the browser lives in MySQL, not in Git. If you change the tables or the sample data and want to keep that, put the change in `sql/database.sql` and commit it.
 

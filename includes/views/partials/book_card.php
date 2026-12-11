@@ -1,7 +1,8 @@
 <?php
 /**
- * book_card.php - one book as a card (used on the home page and the book page).
- * Expects $book (a row from Book::search/latest/popular).
+ * partials/book_card.php - one book as a card (home page and book page).
+ * Shown with View::partial('book_card', ['book' => $book]),
+ * $book is a row from Book::latest / popular / related.
  */
 $available = (int) $book['available_copies'];
 ?>

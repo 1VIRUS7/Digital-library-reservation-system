@@ -1,16 +1,9 @@
 <?php
 /**
- * admin_nav.php - the side menu of the librarian / admin panel.
- * The numbers in the badges come from the database.
+ * partials/admin_nav.php - the side menu of the librarian / admin panel.
+ * $navCounts (the numbers in the badges) comes from Report::panelCounts(),
+ * given by AdminController.
  */
-$navCounts = Database::getInstance()->fetch(
-    "SELECT (SELECT COUNT(*) FROM loans WHERE status = 'pending') AS pending,
-            (SELECT COUNT(*) FROM loans WHERE status = 'active' AND due_date < ?) AS overdue,
-            (SELECT COUNT(*) FROM reservations WHERE status = 'waiting') AS waiting,
-            (SELECT COUNT(*) FROM fines WHERE status = 'unpaid') AS unpaid,
-            (SELECT COUNT(*) FROM messages WHERE is_read = 0) AS unread",
-    [LoanPolicy::today()->format('Y-m-d')]
-);
 $adminLinks = [
     ['admin/index.php', 'Dashboard', null, null],
     ['admin/manage_books.php', 'Books', null, null],

@@ -1,12 +1,13 @@
 <?php
 /**
- * header.php - the top of every page: <head>, the navbar and the flash messages.
- * Before including it, a page can set:
- *   $pageTitle  - the title in the browser tab
- *   $adminArea  - true for the librarian/admin panel (adds the side menu)
+ * layout/header.php - the top of every page: <head>, the navbar and the flash
+ * messages. View::render() includes it before the page template and gives it:
+ *   $pageTitle   - the title in the browser tab
+ *   $adminArea   - true for the librarian/admin panel (adds the side menu)
+ *   $navCounts   - the badges of the panel menu
+ *   $currentUser - the logged-in user, or null
  */
-$navUser   = Auth::user();
-$adminArea = $adminArea ?? false;
+$navUser = $currentUser;
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -76,7 +77,7 @@ $adminArea = $adminArea ?? false;
 <div class="container-fluid px-lg-4">
     <div class="row">
         <aside class="col-lg-2 col-md-3 admin-sidebar py-4">
-            <?php require __DIR__ . '/admin_nav.php'; ?>
+            <?php View::partial('admin_nav', ['navCounts' => $navCounts]); ?>
         </aside>
         <main id="content" class="col-lg-10 col-md-9 py-4">
 <?php else: ?>

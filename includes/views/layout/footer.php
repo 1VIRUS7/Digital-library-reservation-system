@@ -1,8 +1,8 @@
 <?php
 /**
- * footer.php - closes the layout opened by header.php and loads the scripts.
+ * layout/footer.php - closes the layout opened by layout/header.php and loads
+ * the scripts. View::render() includes it after the page template.
  */
-$adminArea = $adminArea ?? false;
 ?>
 <?php if ($adminArea): ?>
         </main>

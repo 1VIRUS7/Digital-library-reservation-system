@@ -7,8 +7,8 @@
  * (On XAMPP Windows:  C:\xampp\php\php.exe tests\unit_tests.php)
  */
 require_once __DIR__ . '/../includes/config.php';
-require_once __DIR__ . '/../includes/classes/LoanPolicy.php';
-require_once __DIR__ . '/../includes/classes/Validator.php';
+require_once __DIR__ . '/../includes/models/LoanPolicy.php';
+require_once __DIR__ . '/../includes/core/Validator.php';
 date_default_timezone_set(APP_TIMEZONE);
 
 $passed = 0;
