@@ -28,7 +28,7 @@ define('MAX_UNPAID_FINES', 20.00);   // above this, the reader cannot borrow
 define('CURRENCY', 'EGP');
 
 // ---- Lists and uploads -------------------------------------------------
-define('PER_PAGE', 8);
+define('PER_PAGE', 12);
 define('ADMIN_PER_PAGE', 10);
 define('COVER_DIR', dirname(__DIR__) . '/assets/uploads/covers/');
 define('COVER_MAX_SIZE', 2 * 1024 * 1024); // 2 MB

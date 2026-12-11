@@ -23,7 +23,7 @@ Good to know:
 
 - **Free hours.** Personal GitHub accounts get 120 core hours and 15 GB of storage free each month, which is about 60 hours on the default 2-core machine (GitHub Pro, for example from the Student Developer Pack, gets 180 core hours). A codespace stops by itself after 30 minutes without activity. When you finish, stop it at <https://github.com/codespaces> (*...* > *Stop codespace*), and delete the ones you no longer need. Opening it again later keeps the site and its data.
 - **Editing.** The codespace is VS Code in the browser: edit a file, save, and refresh the site tab. Your changes stay in the codespace until you commit and push them from the **Source Control** panel.
-- **Reset the sample data** (like importing the SQL again in phpMyAdmin): run `bash .devcontainer/reset-db.sh` in the terminal. Do it before and after `php tests/http_tests.php http://127.0.0.1:8080`.
+- **Reset the sample data** (like importing the SQL again in phpMyAdmin): run `bash .devcontainer/reset-db.sh` in the terminal. It loads the big catalogue (`sql/database.sql`, 137 books). `bash .devcontainer/reset-db.sh small` loads the short version (`sql/small/database-small.sql`, 9 books). After pulling a new `sql/database.sql`, run it once, because the Codespace keeps the old data. Do it before and after `php tests/http_tests.php http://127.0.0.1:8080`.
 - **Sharing the site.** The address is private: only you, signed in to GitHub, can open it. To show it to someone else, right-click port 8080 in the **PORTS** tab and choose *Port Visibility > Public*.
 - **PHP errors** are written to `/var/log/apache2/error.log` (`tail -f /var/log/apache2/error.log`).
 - **XAMPP is not affected.** `includes/db.php` still uses `localhost`, `root` and an empty password; only the codespace sets `DB_HOST` to `127.0.0.1`.
@@ -59,7 +59,7 @@ and **not** `D:\xampp\htdocs\library-system\library-system\index.php` (one folde
 
      The repository is private, so Git opens a GitHub sign-in window the first time.
 
-4. **Create the database.** Open <http://localhost/phpmyadmin>, go to the **Import** tab, choose `D:\xampp\htdocs\library-system\sql\database.sql` and press **Import** (or **Go**). It creates the database `library_db` with 9 tables and sample data. Importing it again resets the demo data.
+4. **Create the database.** Open <http://localhost/phpmyadmin>, go to the **Import** tab, choose `D:\xampp\htdocs\library-system\sql\database.sql` and press **Import** (or **Go**). It creates the database `library_db` with 9 tables and the big sample catalogue (12 categories, 137 books, 248 copies). Importing it again resets the demo data. `sql\small\database-small.sql` is the short version with 5 to 10 rows per table, as the course guide asks.
 
 5. **Open the site:** <http://localhost/library-system>
 
@@ -87,7 +87,8 @@ There is no build step: edit a file in `D:\xampp\htdocs\library-system` (VS Code
 | Styles (light + dark theme)                 | `assets/css/main.css` |
 | JavaScript                                  | `assets/js/main.js` (forms, theme), `assets/js/ajax.js` (every Ajax request) |
 | Ajax answers (JSON)                         | `ajax/` (each file calls a controller method) |
-| Tables and sample data                      | `sql/database.sql` |
+| Tables and sample data (big catalogue, 137 books) | `sql/database.sql` |
+| Short sample data (5-10 rows per table, for the course guide) | `sql/small/database-small.sql` |
 | Public / reader pages                       | `index.php`, `list.php`, `details.php`, `borrow.php`, `my.php`, ... |
 | Librarian / admin panel (addresses)         | `admin/` |
 | **M**odels: one class per table (Book, Loan, Fine, Circulation, ...) | `includes/models/` |

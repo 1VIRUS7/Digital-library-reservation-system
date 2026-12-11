@@ -41,7 +41,9 @@ HOW TO RUN IT (XAMPP on Windows)
 
 3. Open  http://localhost/phpmyadmin  ->  "Import" tab  ->  choose the
    file  library-system\sql\database.sql  ->  press "Import" (or "Go").
-   It creates the database "library_db" with 9 tables and sample data.
+   It creates the database "library_db" with 9 tables and the big sample
+   catalogue (12 categories, 137 books). For the short 5-10 rows version
+   import sql\small\database-small.sql instead.
 
 4. Open  http://localhost/library-system  in the browser.
 
@@ -135,7 +137,12 @@ FOLDERS
   assets/           css/main.css (light + dark theme), js/main.js,
                     js/ajax.js (every Ajax request), img/, uploads/covers/,
                     vendor/ (Bootstrap 4.6.1 and jQuery 3.6.0)
-  sql/database.sql  the tables + sample data (5-10 rows in each table)
+  sql/database.sql  the tables + the BIG sample catalogue: 12 categories,
+                    137 real books, 248 copies (the site uses this one)
+  sql/small/database-small.sql
+                    the same tables with the SHORT sample data, 5-10 rows
+                    in each table, as the course guide asks. Import it
+                    instead if a short data set is wanted.
   tests/            unit_tests.php, http_tests.php, singleton_demo.php
   docs/             screenshots/ (10 pictures), diagrams/ (UML + ERD),
                     reports/ (phase 1 and phase 2, PDF + Word).

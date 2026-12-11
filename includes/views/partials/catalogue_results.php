@@ -49,7 +49,7 @@
                         </td>
                         <td class="d-none d-md-table-cell"><span class="badge badge-light border"><?= e($book['category_name']) ?></span></td>
                         <td class="d-none d-lg-table-cell small text-monospace"><?= e($book['isbn']) ?></td>
-                        <td class="d-none d-lg-table-cell small"><?= e($book['shelf_location'] ?? '-') ?></td>
+                        <td class="d-none d-lg-table-cell small text-nowrap"><?= e($book['shelf_location'] ?? '-') ?></td>
                         <td>
                             <?php if ($available > 0): ?>
                                 <span class="badge badge-success"><?= $available ?> of <?= (int) $book['total_copies'] ?> available</span>

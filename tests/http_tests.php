@@ -91,14 +91,16 @@ function flash(string $html): string
 $g = new Client($base);
 $h = $g->get('my.php');
 tc('T01', 'Guest opening My loans is sent to the login page', has($g->location, 'login.php') && has($h, 'Please log in first'));
-$h = $g->get('list.php?q=algorithms');
+$h = $g->get('list.php?q=' . urlencode('introduction to algorithms'));
 tc('T02', 'Catalogue search by keyword finds the book', has($h, 'Introduction to Algorithms') && has($h, 'Showing 1-1 of 1'));
 $h = $g->get('list.php?availability=on_loan');
 $rowsOnly = substr($h, (int) strpos($h, '<tbody>'));
 tc('T03', 'Filter "On loan" shows only books with no free copy', has($rowsOnly, 'Deep Learning') && has($rowsOnly, 'Palace Walk') && !has($rowsOnly, 'Clean Code') && has($h, 'Showing 1-4 of 4'));
 $h = $g->get('list.php?category=6&sort=title');
 $rowsOnly = substr($h, (int) strpos($h, '<tbody>'));
-tc('T04', 'Category filter shows only that category', has($rowsOnly, 'Palace Walk') && !has($rowsOnly, 'Clean Code') && has($h, 'Showing 1-1 of 1'));
+$lit = db('SELECT COUNT(*) c, MIN(title) first FROM books WHERE category_id = 6')[0];   // works with the small and the large SQL file
+tc('T04', 'Category filter shows only that category', has($rowsOnly, htmlspecialchars($lit['first'], ENT_QUOTES)) && !has($rowsOnly, 'Clean Code')
+    && preg_match('/Showing 1-\d+ of (\d+)/', $h, $m) && (int) $m[1] === (int) $lit['c'], $lit['c'] . ' literature books');
 $h = $g->get('details.php?id=999');
 tc('T05', 'Unknown book id gives a 404 page', $g->code === 404 && has($h, 'Page not found'));
 $j = json_decode($g->get('ajax/suggest.php?q=dee'), true);
@@ -241,7 +243,7 @@ tc('T45', 'Contact form saves the message for the librarian', has($h, 'Thank you
 
 // ---------------------------------------------------------------- Ajax (assets/js/ajax.js -> ajax/*.php)
 $xhr = ['X-Requested-With: XMLHttpRequest'];
-$j = json_decode($g->get('ajax/catalogue.php?q=algorithms'), true);
+$j = json_decode($g->get('ajax/catalogue.php?q=' . urlencode('introduction to algorithms')), true);
 tc('T47', 'AJAX live catalogue: JSON with only the results table (no layout)', ($j['ok'] ?? false) && $j['total'] === 1
     && has($j['html'], 'Introduction to Algorithms') && !has($j['html'], 'navbar'));
 $taken = json_decode($g->get('ajax/check_email.php?email=student@library.test'), true);
@@ -250,7 +252,7 @@ tc('T48', 'AJAX email check: a used email is reported, a new one is free', ($tak
 $o = new Client($base);
 $o->login('omar@library.test', 'Student@123');
 $o->headers = $xhr;
-$omarLoan = db("SELECT l.id FROM loans l JOIN users u ON u.id = l.user_id WHERE u.email = 'omar@library.test' AND l.status = 'active' AND l.renew_count = 0")[0]['id'] ?? 0;
+$omarLoan = db("SELECT l.id FROM loans l JOIN users u ON u.id = l.user_id WHERE u.email = 'omar@library.test' AND l.status = 'active' AND l.renew_count = 0 ORDER BY l.id DESC LIMIT 1")[0]['id'] ?? 0;   // the desk loan from T31 (nobody waits for that book)
 $j = json_decode($o->post('ajax/renew.php', ['loan_id' => (string) $omarLoan], 'my.php'), true);
 tc('T49', 'AJAX renew: the loan is renewed and the new date comes back as JSON', ($j['ok'] ?? false) && isset($j['due_date'])
     && db("SELECT renew_count FROM loans WHERE id = " . (int) $omarLoan)[0]['renew_count'] == 1, $j['message'] ?? '');
