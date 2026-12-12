@@ -101,7 +101,7 @@ $rowsOnly = substr($h, (int) strpos($h, '<tbody>'));
 $lit = db('SELECT COUNT(*) c, MIN(title) first FROM books WHERE category_id = 6')[0];   // works with the small and the large SQL file
 tc('T04', 'Category filter shows only that category', has($rowsOnly, htmlspecialchars($lit['first'], ENT_QUOTES)) && !has($rowsOnly, 'Clean Code')
     && preg_match('/Showing 1-\d+ of (\d+)/', $h, $m) && (int) $m[1] === (int) $lit['c'], $lit['c'] . ' literature books');
-$h = $g->get('details.php?id=999');
+$h = $g->get('details.php?id=999999');
 tc('T05', 'Unknown book id gives a 404 page', $g->code === 404 && has($h, 'Page not found'));
 $j = json_decode($g->get('ajax/suggest.php?q=dee'), true);
 tc('T06', 'AJAX suggestions return JSON titles', is_array($j) && ($j[0]['title'] ?? '') === 'Deep Learning');

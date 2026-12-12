@@ -31,6 +31,8 @@
                     </div>
                     <div class="form-group col-md-4">
                         <label for="book_id">Book (only books with a free copy)</label>
+                        <input type="search" class="form-control form-control-sm mb-1" placeholder="Type to filter <?= count($freeBooks) ?> books..."
+                               data-filter-select="#book_id" aria-label="Filter the book list" autocomplete="off">
                         <select id="book_id" name="book_id" class="custom-select" required>
                             <option value="">Choose a book...</option>
                             <?php foreach ($freeBooks as $b): ?>

@@ -191,6 +191,28 @@
         window.jQuery('#desk-loan').collapse('show');
     }
 
+    /* ---- 9. Filter a long drop-down (desk loan: 1000+ books) ------ */
+    // Typing in the box hides the options that do not contain the text,
+    // and picks the first match so Enter / Tab works straight away.
+    document.querySelectorAll('[data-filter-select]').forEach(function (box) {
+        var select = document.querySelector(box.getAttribute('data-filter-select'));
+        if (!select) { return; }
+        box.addEventListener('input', function () {
+            var text = box.value.trim().toLowerCase();
+            var first = null;
+            Array.prototype.forEach.call(select.options, function (opt) {
+                if (opt.value === '') { return; }
+                var show = text === '' || opt.text.toLowerCase().indexOf(text) !== -1;
+                opt.hidden = !show;
+                opt.disabled = !show;
+                if (show && first === null) { first = opt; }
+            });
+            if (text !== '' && first !== null && (select.selectedIndex < 1 || select.options[select.selectedIndex].hidden)) {
+                select.value = first.value;
+            }
+        });
+    });
+
     /* ---- 8. Dark / light theme ------------------------------------ */
     // The choice is saved in the browser (localStorage); the small script in
     // layout/header.php applies it before the page is drawn.
