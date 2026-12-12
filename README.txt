@@ -42,7 +42,7 @@ HOW TO RUN IT (XAMPP on Windows)
 3. Open  http://localhost/phpmyadmin  ->  "Import" tab  ->  choose the
    file  library-system\sql\database.sql  ->  press "Import" (or "Go").
    It creates the database "library_db" with 9 tables and the big sample
-   catalogue (12 categories, 137 books). For the short 5-10 rows version
+   catalogue (16 categories, 1,009 books). For the short 5-10 rows version
    import sql\small\database-small.sql instead.
 
 4. Open  http://localhost/library-system  in the browser.
@@ -75,6 +75,17 @@ TEST ACCOUNTS
 All accounts and data are made up for testing. The sample dates are
 counted from the day you import database.sql, so the green / yellow /
 red colours always show. Import the file again to reset the demo.
+
+THE BOOK CATALOGUE (sql/database.sql)
+  Books 1-9      the course textbooks of the short sample data; the
+                 loans, fines and tests use them.
+  Books 10-1009  1,000 of the greatest books of all time: the "1001 Books
+                 You Must Read Before You Die" list (ed. Peter Boxall) as
+                 published on Open Library, plus about 330 classics of
+                 poetry, drama, philosophy, history and science. Ordered
+                 by Open Library readers. Data and covers from Open
+                 Library (openlibrary.org); covers saved locally in
+                 assets/uploads/covers (no CDN).
 
 
 WHAT TO TRY
@@ -137,8 +148,8 @@ FOLDERS
   assets/           css/main.css (light + dark theme), js/main.js,
                     js/ajax.js (every Ajax request), img/, uploads/covers/,
                     vendor/ (Bootstrap 4.6.1 and jQuery 3.6.0)
-  sql/database.sql  the tables + the BIG sample catalogue: 12 categories,
-                    137 real books, 248 copies (the site uses this one)
+  sql/database.sql  the tables + the BIG sample catalogue: 16 categories,
+                    1,009 real books, 1,941 copies (the site uses this one)
   sql/small/database-small.sql
                     the same tables with the SHORT sample data, 5-10 rows
                     in each table, as the course guide asks. Import it
