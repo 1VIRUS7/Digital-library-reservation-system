@@ -1,7 +1,8 @@
 # Two containers:
 #   app - PHP 8.3 + Apache, serves the website on port 8080 (Codespaces opens it)
 #   db  - MariaDB 10.11, user root with an empty password (same as XAMPP).
-#         The first start imports sql/database.sql automatically.
+# The sample data (sql/database.sql) is loaded by .devcontainer/start.sh, which
+# runs at every start and loads the file again whenever it has changed.
 services:
   app:
     build:
@@ -29,7 +30,6 @@ services:
       TZ: Africa/Cairo
     volumes:
       - library-db-data:/var/lib/mysql
-      - ../sql:/docker-entrypoint-initdb.d:ro
 
 volumes:
   library-db-data:

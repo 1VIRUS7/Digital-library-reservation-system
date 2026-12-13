@@ -20,6 +20,8 @@ Codespaces runs the whole site (PHP 8.3, Apache and MariaDB) on a GitHub machine
 
 1. On this repository's page on GitHub, press the green **Code** button, open the **Codespaces** tab and press **Create codespace on main**.
 2. Wait while it sets up. The first time takes about 3 to 5 minutes: it builds the web server and imports `sql/database.sql` by itself. It is ready when the terminal says **The library website is running on port 8080**.
+
+   Every time the codespace starts, `.devcontainer/start.sh` also gets the newest code from GitHub `main` and, if `sql/database.sql` has changed since it was loaded, saves the old data in `/workspaces/library-db-backups` and loads the new file. So the codespace always has the same code and the same books as GitHub. It skips the update when you are on another branch or have changes that are not committed (set `LIBRARY_AUTO_PULL=0` to turn it off). To update a codespace that is already open, run `bash .devcontainer/start.sh` in its terminal. A codespace made before Dec 13 still has the old start script: run `git pull` once, then `bash .devcontainer/start.sh`.
 3. The site opens in a new browser tab. If it does not (the browser may block the pop-up), open the **PORTS** tab at the bottom, find **8080 (Library website)** and click the globe icon (*Open in Browser*), or Ctrl+click the address printed in the terminal.
 4. Log in with the [test accounts](#test-accounts) below.
 
@@ -27,7 +29,7 @@ Good to know:
 
 - **Free hours.** Personal GitHub accounts get 120 core hours and 15 GB of storage free each month, which is about 60 hours on the default 2-core machine (GitHub Pro, for example from the Student Developer Pack, gets 180 core hours). A codespace stops by itself after 30 minutes without activity. When you finish, stop it at <https://github.com/codespaces> (*...* > *Stop codespace*), and delete the ones you no longer need. Opening it again later keeps the site and its data.
 - **Editing.** The codespace is VS Code in the browser: edit a file, save, and refresh the site tab. Your changes stay in the codespace until you commit and push them from the **Source Control** panel.
-- **Reset the sample data** (like importing the SQL again in phpMyAdmin): run `bash .devcontainer/reset-db.sh` in the terminal. It loads the big catalogue (`sql/database.sql`, 1,023 books with real covers). `bash .devcontainer/reset-db.sh small` loads the short version (`sql/small/database-small.sql`, 9 books). After pulling a new `sql/database.sql`, run it once, because the Codespace keeps the old data (since Dec 13 the `books` table has 3 new columns for the series, so the new code needs the new tables). Do it before and after `php tests/http_tests.php http://127.0.0.1:8080`.
+- **Reset the sample data** (like importing the SQL again in phpMyAdmin): run `bash .devcontainer/reset-db.sh` in the terminal. It loads the big catalogue (`sql/database.sql`, 1,023 books with real covers). `bash .devcontainer/reset-db.sh small` loads the short version (`sql/small/database-small.sql`, 9 books). The codespace remembers which file you loaded, so after `reset-db.sh small` it keeps the short version when it restarts. Run it before and after `php tests/http_tests.php http://127.0.0.1:8080`.
 - **Sharing the site.** The address is private: only you, signed in to GitHub, can open it. To show it to someone else, right-click port 8080 in the **PORTS** tab and choose *Port Visibility > Public*. For an address that works without a running codespace, see [DEPLOY.md](DEPLOY.md).
 - **PHP errors** are written to `/var/log/apache2/error.log` (`tail -f /var/log/apache2/error.log`).
 - **XAMPP is not affected.** `includes/db.php` still uses `localhost`, `root` and an empty password; only the codespace sets `DB_HOST` to `127.0.0.1`.
@@ -128,6 +130,16 @@ The data you add in the browser lives in MySQL, not in Git. If you change the ta
   ```
 
 To get changes made on another computer (or by a teammate): **Fetch / Pull origin** in GitHub Desktop, or `git pull`.
+
+### Keeping every copy on the same data
+
+XAMPP, a codespace and the online site all load the same file, `sql/database.sql`. A codespace and the online site load it again by themselves when it changes. XAMPP does not: after a pull that changes `sql/database.sql` (GitHub Desktop lists it under the changed files), import it again in phpMyAdmin (step 4 above), or run this in a Command Prompt:
+
+```bat
+D:\xampp\mysql\bin\mysql.exe -u root --default-character-set=utf8mb4 < D:\xampp\htdocs\library-system\sql\database.sql
+```
+
+To check that two copies match, open the home page of each one. The boxes at the top should both show **1023 Titles** and **1983 Copies**, and the dark **Featured series** row should start with *A Game of Thrones*. The admin dashboard shows the same counts.
 
 ### Making the submission ZIP
 
