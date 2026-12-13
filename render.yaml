@@ -1,0 +1,13 @@
+# Render Blueprint: the online version of the Digital Library (free plan).
+# Render dashboard > New > Blueprint > pick this repository > Apply.
+# It builds deploy/Dockerfile (PHP 8.3 + Apache + MariaDB in one container)
+# and builds again by itself every time main changes on GitHub.
+services:
+  - type: web
+    name: digital-library
+    runtime: docker
+    plan: free
+    region: frankfurt
+    dockerfilePath: ./deploy/Dockerfile
+    dockerContext: .
+    healthCheckPath: /index.php

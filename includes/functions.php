@@ -46,6 +46,16 @@ function base_url(): string
 }
 
 /** A link inside the project: url('list.php') -> /library-system/list.php */
+/**
+ * True when the page was opened over https: directly, or through the proxy of
+ * a hosting service (Render, Cloudflare ...) that sends X-Forwarded-Proto.
+ */
+function is_https(): bool
+{
+    return (!empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off')
+        || strtolower((string) ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
+}
+
 function url(string $path = ''): string
 {
     return base_url() . '/' . ltrim($path, '/');

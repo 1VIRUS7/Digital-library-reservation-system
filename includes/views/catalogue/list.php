@@ -17,8 +17,8 @@
       data-ajax-url="<?= url('ajax/catalogue.php') ?>" data-target="#catalogue-results">
     <div class="card-body">
         <div class="form-row align-items-end">
-            <div class="form-group col-lg-4 col-md-6 mb-lg-0">
-                <label for="q" class="small font-weight-bold">Title, author or ISBN</label>
+            <div class="form-group col-lg-3 col-md-6 mb-lg-0">
+                <label for="q" class="small font-weight-bold">Title, author, series or ISBN</label>
                 <input type="search" id="q" name="q" class="form-control js-suggest" value="<?= e($filters['q']) ?>" placeholder="e.g. Clean Code" maxlength="100" autocomplete="off" list="suggest-list">
                 <datalist id="suggest-list"></datalist>
             </div>
@@ -47,7 +47,7 @@
                     <?php endforeach; ?>
                 </select>
             </div>
-            <div class="form-group col-lg-1 col-md-4 mb-0">
+            <div class="form-group col-lg-2 col-md-4 mb-0">
                 <button type="submit" class="btn btn-primary btn-block">Search</button>
             </div>
         </div>

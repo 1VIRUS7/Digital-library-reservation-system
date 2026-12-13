@@ -29,3 +29,6 @@ assets/uploads/covers/cover-*
 
 # Word lock files while a report is open
 ~$*
+
+# Database password of an online host (copy of includes/db.local.example.php)
+includes/db.local.php

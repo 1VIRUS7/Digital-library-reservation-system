@@ -6,6 +6,10 @@ Readers search the catalogue, book a free copy online, pick it up at the desk, r
 
 Built with HTML5, CSS3, Bootstrap 4.6.1, jQuery 3.6.0 (local files, no CDN), JavaScript, PHP 8 (object-oriented, no framework) and MySQL / MariaDB on XAMPP.
 
+The site opens in a **dark theme** (the main theme); the sun / moon button in the top bar switches to the light one, and the browser remembers the choice. The home page starts with a **Featured series** front row: *A Song of Ice and Fire*, *Harry Potter*, *The Hobbit*, *Dune* and *Silo*.
+
+**Put it on the internet:** see [DEPLOY.md](DEPLOY.md). The easiest way is Render (free, sign in with GitHub, about 5 minutes); `render.yaml` and `deploy/` hold everything it needs, and it updates itself on every push to `main`.
+
 The full course README (team members, what to try, troubleshooting) is in [README.txt](README.txt). The reports, screenshots and UML / ERD diagrams are in [docs/](docs/). The proof of each grading item (what it does, where the code is, how to try it, screenshots) is [docs/Grading-Proof-Group46.pdf](docs/Grading-Proof-Group46.pdf).
 
 ---
@@ -23,8 +27,8 @@ Good to know:
 
 - **Free hours.** Personal GitHub accounts get 120 core hours and 15 GB of storage free each month, which is about 60 hours on the default 2-core machine (GitHub Pro, for example from the Student Developer Pack, gets 180 core hours). A codespace stops by itself after 30 minutes without activity. When you finish, stop it at <https://github.com/codespaces> (*...* > *Stop codespace*), and delete the ones you no longer need. Opening it again later keeps the site and its data.
 - **Editing.** The codespace is VS Code in the browser: edit a file, save, and refresh the site tab. Your changes stay in the codespace until you commit and push them from the **Source Control** panel.
-- **Reset the sample data** (like importing the SQL again in phpMyAdmin): run `bash .devcontainer/reset-db.sh` in the terminal. It loads the big catalogue (`sql/database.sql`, 1,009 books with real covers). `bash .devcontainer/reset-db.sh small` loads the short version (`sql/small/database-small.sql`, 9 books). After pulling a new `sql/database.sql`, run it once, because the Codespace keeps the old data. Do it before and after `php tests/http_tests.php http://127.0.0.1:8080`.
-- **Sharing the site.** The address is private: only you, signed in to GitHub, can open it. To show it to someone else, right-click port 8080 in the **PORTS** tab and choose *Port Visibility > Public*.
+- **Reset the sample data** (like importing the SQL again in phpMyAdmin): run `bash .devcontainer/reset-db.sh` in the terminal. It loads the big catalogue (`sql/database.sql`, 1,023 books with real covers). `bash .devcontainer/reset-db.sh small` loads the short version (`sql/small/database-small.sql`, 9 books). After pulling a new `sql/database.sql`, run it once, because the Codespace keeps the old data (since Dec 13 the `books` table has 3 new columns for the series, so the new code needs the new tables). Do it before and after `php tests/http_tests.php http://127.0.0.1:8080`.
+- **Sharing the site.** The address is private: only you, signed in to GitHub, can open it. To show it to someone else, right-click port 8080 in the **PORTS** tab and choose *Port Visibility > Public*. For an address that works without a running codespace, see [DEPLOY.md](DEPLOY.md).
 - **PHP errors** are written to `/var/log/apache2/error.log` (`tail -f /var/log/apache2/error.log`).
 - **XAMPP is not affected.** `includes/db.php` still uses `localhost`, `root` and an empty password; only the codespace sets `DB_HOST` to `127.0.0.1`.
 
@@ -59,7 +63,7 @@ and **not** `D:\xampp\htdocs\library-system\library-system\index.php` (one folde
 
      The repository is private, so Git opens a GitHub sign-in window the first time.
 
-4. **Create the database.** Open <http://localhost/phpmyadmin>, go to the **Import** tab, choose `D:\xampp\htdocs\library-system\sql\database.sql` and press **Import** (or **Go**). It creates the database `library_db` with 9 tables and the big sample catalogue (16 categories, 1,009 books, 1,941 copies). Importing it again resets the demo data. `sql\small\database-small.sql` is the short version with 5 to 10 rows per table, as the course guide asks.
+4. **Create the database.** Open <http://localhost/phpmyadmin>, go to the **Import** tab, choose `D:\xampp\htdocs\library-system\sql\database.sql` and press **Import** (or **Go**). It creates the database `library_db` with 9 tables and the big sample catalogue (16 categories, 1,023 books, 1,983 copies). Importing it again resets the demo data. `sql\small\database-small.sql` is the short version with 5 to 10 rows per table, as the course guide asks.
 
 5. **Open the site:** <http://localhost/library-system>
 
@@ -75,10 +79,12 @@ More readers (all `Student@123`): sara@library.test (late book + unpaid fine), o
 
 ### The book catalogue
 
-`sql/database.sql` holds 1,009 books in 16 categories, with 1,941 copies:
+`sql/database.sql` holds 1,023 books in 16 categories, with 1,983 copies:
 
 - **Books 1-9** are the course textbooks of the short sample data (Clean Code, Introduction to Algorithms, Deep Learning, Palace Walk, ...). The loans, waiting lists, fines and tests use them, so they never change.
 - **Books 10-1009** are 1,000 of the greatest books of all time: the *1001 Books You Must Read Before You Die* list (ed. Peter Boxall), as published on Open Library, plus about 330 classics of poetry, drama, philosophy, history and science that a novels-only list leaves out (Homer, Shakespeare, Plato, Darwin, Rumi, Ibn Khaldun, ...). They are ordered by how many [Open Library](https://openlibrary.org) readers have them on their shelves; the order sets the number of copies (the top 100 have 3-4).
+- **Books 1010-1023** complete the **featured series** of the home page front row: *A Song of Ice and Fire* 1-5 (George R. R. Martin, the books behind HBO's *Game of Thrones*), *Harry Potter* 2-7 (book 1 is book 10) and *Silo* 1-3 (Hugh Howey's *Wool*, *Shift* and *Dust*, the books behind Apple TV+'s *Silo*). *The Hobbit* (16) and *Dune* (19) are in the front row too. Each has 3 copies, a real cover and a short description written for the library.
+- **Series and the front row** are columns of the `books` table: `series` (e.g. `Harry Potter`), `series_no` (1, 2, 3 ...) and `featured_rank` (the place in the front row, empty = not shown). The librarian sets them in *Library panel > Books > Edit*. The book page lists the whole series in reading order, and the catalogue search also finds a series name (try `silo`).
 - Title, author, ISBN, publisher, year, pages and description come from one English edition on Open Library. The covers come from the Open Library Covers API and are saved in `assets/uploads/covers/book-N.jpg` (300 px wide), so the site works offline and uses no CDN.
 - The script that built it (Open Library fetch, matching, covers, SQL) is kept outside the repository; `sql/small/database-small.sql` is untouched.
 
@@ -90,13 +96,14 @@ There is no build step: edit a file in `D:\xampp\htdocs\library-system` (VS Code
 
 | What you want to change                     | File |
 |---------------------------------------------|------|
-| Database host / user / password / port      | `includes/db.php` |
+| Database host / user / password / port      | `includes/db.php` (or `includes/db.local.php` on a web host, see [DEPLOY.md](DEPLOY.md)) |
 | Library rules (loan days, fine per day, ...) | `includes/config.php` |
 | Show PHP errors while developing            | `APP_DEBUG` in `includes/config.php` |
-| Styles (light + dark theme)                 | `assets/css/main.css` |
-| JavaScript                                  | `assets/js/main.js` (forms, theme), `assets/js/ajax.js` (every Ajax request) |
+| Styles (dark + light theme, colours are CSS variables) | `assets/css/main.css`; fonts in `assets/fonts` (Inter + Fraunces, SIL Open Font License) |
+| JavaScript                                  | `assets/js/main.js` (forms, theme, featured row), `assets/js/ajax.js` (every Ajax request) |
+| The online version (Render / Docker)        | `render.yaml`, `deploy/` (Dockerfile, start script, Apache / PHP / MariaDB settings) |
 | Ajax answers (JSON)                         | `ajax/` (each file calls a controller method) |
-| Tables and sample data (big catalogue, 1,009 books) | `sql/database.sql` |
+| Tables and sample data (big catalogue, 1,023 books) | `sql/database.sql` |
 | Short sample data (5-10 rows per table, for the course guide) | `sql/small/database-small.sql` |
 | Public / reader pages                       | `index.php`, `list.php`, `details.php`, `borrow.php`, `my.php`, ... |
 | Librarian / admin panel (addresses)         | `admin/` |
@@ -137,4 +144,4 @@ D:\xampp\php\php.exe tests\unit_tests.php
 D:\xampp\php\php.exe tests\http_tests.php http://localhost/library-system
 ```
 
-`unit_tests.php` runs 33 tests of the delay / fine rules, the form validation and the Database Singleton. `http_tests.php` runs 53 tests on the real pages and the Ajax answers, and **changes the data**, so import `sql/database.sql` again before and after. `singleton_demo.php` shows that every part of the site gets the same database object.
+`unit_tests.php` runs 33 tests of the delay / fine rules, the form validation and the Database Singleton. `http_tests.php` runs 58 tests on the real pages, the Ajax answers, the featured series and the dark theme, and **changes the data**, so import `sql/database.sql` again before and after. `singleton_demo.php` shows that every part of the site gets the same database object.

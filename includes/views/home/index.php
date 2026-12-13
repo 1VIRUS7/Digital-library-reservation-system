@@ -2,7 +2,8 @@
 /**
  * View of index.php (controller: HomeController::index()).
  * It only shows the data it gets from the controller:
- * $categories, $latest, $myCurrent, $myLate, $popular, $readers, $totals.
+ * $categories, $featuredGroups (the front row), $latest, $myCurrent, $myLate,
+ * $popular, $readers, $totals.
  */
 ?>
 
@@ -15,8 +16,8 @@
                 and follow your return dates so you never pay a late fine.</p>
             <form action="<?= url('list.php') ?>" method="get" class="hero-search" role="search">
                 <div class="input-group input-group-lg">
-                    <label for="hero-q" class="sr-only">Title, author or ISBN</label>
-                    <input type="search" id="hero-q" name="q" class="form-control js-suggest" placeholder="Title, author or ISBN" autocomplete="off" list="suggest-list">
+                    <label for="hero-q" class="sr-only">Title, author, series or ISBN</label>
+                    <input type="search" id="hero-q" name="q" class="form-control js-suggest" placeholder="Title, author, series or ISBN" autocomplete="off" list="suggest-list">
                     <div class="input-group-append">
                         <button class="btn btn-accent px-4" type="submit">Search</button>
                     </div>
@@ -48,6 +49,10 @@
         <span>You are signed in as <strong><?= e(ucfirst($currentUser['role'])) ?></strong>.</span>
         <a href="<?= url('admin/index.php') ?>" class="btn btn-sm btn-primary">Open the library panel</a>
     </div>
+<?php endif; ?>
+
+<?php if ($featuredGroups): ?>
+    <?php View::partial('featured_shelf', ['featuredGroups' => $featuredGroups]); ?>
 <?php endif; ?>
 
 <section class="mb-5">

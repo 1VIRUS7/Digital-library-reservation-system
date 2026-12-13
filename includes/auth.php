@@ -10,6 +10,7 @@ if (session_status() === PHP_SESSION_NONE) {
         'path'     => base_url() === '' ? '/' : base_url() . '/',
         'httponly' => true,      // JavaScript cannot read the session cookie
         'samesite' => 'Lax',
+        'secure'   => is_https(), // on the internet (https) the cookie is only sent over https
     ]);
     session_start();
 }

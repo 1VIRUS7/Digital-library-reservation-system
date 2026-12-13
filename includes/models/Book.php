@@ -54,9 +54,9 @@ class Book extends Model
 
         $q = trim($filters['q'] ?? '');
         if ($q !== '') {
-            $where[] = '(b.title LIKE ? OR b.author LIKE ? OR b.isbn LIKE ?)';
+            $where[] = '(b.title LIKE ? OR b.author LIKE ? OR b.series LIKE ? OR b.isbn LIKE ?)';
             $like = '%' . $q . '%';
-            array_push($params, $like, $like, '%' . Validator::cleanIsbn($q) . '%');
+            array_push($params, $like, $like, $like, '%' . Validator::cleanIsbn($q) . '%');
         }
         if (!empty($filters['category'])) {
             $where[] = 'b.category_id = ?';
@@ -92,6 +92,34 @@ class Book extends Model
         return $this->db->fetch('SELECT ' . $this->selectColumns() . ' ' . $this->baseFrom() . ' WHERE b.id = ?', [$id]);
     }
 
+    /**
+     * The front row of the home page: the books with a featured_rank
+     * (1 = first), e.g. A Song of Ice and Fire, Harry Potter, The Hobbit,
+     * Dune and Silo. The librarian sets the rank in "Edit a book".
+     */
+    public function featured(int $limit = 40): array
+    {
+        return $this->db->fetchAll(
+            'SELECT ' . $this->selectColumns() . ' ' . $this->baseFrom() . ' WHERE b.featured_rank IS NOT NULL ORDER BY b.featured_rank, b.title LIMIT ?',
+            [$limit]
+        );
+    }
+
+    /** The books of one series in reading order (for the book page). */
+    public function inSeries(string $series): array
+    {
+        return $this->db->fetchAll(
+            'SELECT ' . $this->selectColumns() . ' ' . $this->baseFrom() . ' WHERE b.series = ? ORDER BY b.series_no IS NULL, b.series_no, b.title',
+            [$series]
+        );
+    }
+
+    /** The names of the series in the catalogue (suggestions in the book form). */
+    public function seriesNames(): array
+    {
+        return array_column($this->db->fetchAll('SELECT DISTINCT series FROM books WHERE series IS NOT NULL ORDER BY series'), 'series');
+    }
+
     public function latest(int $limit = 4): array
     {
         return $this->db->fetchAll('SELECT ' . $this->selectColumns() . ' ' . $this->baseFrom() . ' ORDER BY b.created_at DESC, b.id DESC LIMIT ?', [$limit]);
@@ -116,8 +144,8 @@ class Book extends Model
     {
         $like = '%' . $q . '%';
         return $this->db->fetchAll(
-            'SELECT id, title, author FROM books WHERE title LIKE ? OR author LIKE ? ORDER BY title LIMIT ?',
-            [$like, $like, $limit]
+            'SELECT id, title, author FROM books WHERE title LIKE ? OR author LIKE ? OR series LIKE ? ORDER BY title LIMIT ?',
+            [$like, $like, $like, $limit]
         );
     }
 
@@ -149,6 +177,9 @@ class Book extends Model
             trim($d['language'] ?? '') !== '' ? trim($d['language']) : 'English',
             $this->nullIfEmpty(strtoupper(trim($d['shelf_location'] ?? ''))),
             $this->nullIfEmpty(trim($d['description'] ?? '')),
+            $this->nullIfEmpty(trim($d['series'] ?? '')),
+            $this->nullIfEmpty($d['series_no'] ?? '') === null ? null : (int) $d['series_no'],
+            $this->nullIfEmpty($d['featured_rank'] ?? '') === null ? null : (int) $d['featured_rank'],
         ];
     }
 
@@ -157,8 +188,9 @@ class Book extends Model
         $params = $this->params($data);
         $params[] = $cover;
         return $this->db->insert(
-            'INSERT INTO books (category_id, title, author, isbn, publisher, publish_year, pages, language, shelf_location, description, cover)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
+            'INSERT INTO books (category_id, title, author, isbn, publisher, publish_year, pages, language, shelf_location, description,
+                                series, series_no, featured_rank, cover)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)',
             $params
         );
     }
@@ -170,7 +202,7 @@ class Book extends Model
         $params[] = $id;
         $this->db->execute(
             'UPDATE books SET category_id = ?, title = ?, author = ?, isbn = ?, publisher = ?, publish_year = ?, pages = ?,
-                    language = ?, shelf_location = ?, description = ?, cover = ?
+                    language = ?, shelf_location = ?, description = ?, series = ?, series_no = ?, featured_rank = ?, cover = ?
              WHERE id = ?',
             $params
         );

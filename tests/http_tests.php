@@ -1,8 +1,9 @@
 <?php
 /**
  * End-to-end HTTP tests: plays the guest, reader, librarian and admin against
- * a running copy of the site (53 cases, the source of the test table in the
- * phase 2 report). T47-T53 test the Ajax answers (JSON).
+ * a running copy of the site (58 cases, the source of the test table in the
+ * phase 2 report). T47-T53 test the Ajax answers (JSON), T54-T58 the
+ * featured series (home page front row) and the dark theme.
  *
  * WARNING: the tests change the data. Import sql/database.sql BEFORE running
  * them, and import it again AFTER, to get the clean sample data back.
@@ -270,6 +271,37 @@ tc('T52', 'AJAX mark message as read: saved, and the new unread count is returne
 $j = json_decode($l->get('ajax/panel_counts.php'), true);
 $s->get('ajax/panel_counts.php');
 tc('T53', 'AJAX panel badges: the librarian gets the counts, a reader is refused (403)', ($j['ok'] ?? false) && isset($j['counts']['pending']) && $s->code === 403);
+
+// ---------------------------------------------------------------- featured series + dark theme
+// (needs the big sample data, sql/database.sql: books 1010-1023 + 10, 16, 19)
+$h = $g->get('index.php');
+$pos = [];
+foreach (['a-song-of-ice-and-fire', 'harry-potter', 'the-hobbit', 'dune', 'silo'] as $series) {
+    $pos[] = strpos($h, 'data-series="' . $series . '" aria-pressed');
+}
+$sorted = $pos;
+sort($sorted);
+tc('T54', 'Home page front row shows the 5 featured series in order (Ice and Fire, Harry Potter, The Hobbit, Dune, Silo)',
+    has($h, 'Featured series') && !in_array(false, $pos, true) && $pos === $sorted && substr_count($h, 'class="shelf-item"') === 17);
+tc('T55', 'Dark is the main theme: every page starts with data-theme="dark" and has the light / dark button',
+    has($h, '<html lang="en" data-theme="dark">') && has($h, 'js-theme-toggle') && has($a->get('admin/index.php'), '<html lang="en" data-theme="dark">'));
+$h = $g->get('list.php?q=silo');
+tc('T56', 'Catalogue search by series name ("silo") finds Wool, Shift and Dust', has($h, 'Showing 1-3 of 3') && has($h, '>Wool<') && has($h, '>Shift<') && has($h, '>Dust<'));
+$h = $g->get('details.php?id=1012');
+tc('T57', 'Book page of a series book: "Book 3 of 5" and the whole series in reading order',
+    has($h, 'Book 3 of 5') && has($h, 'In this series: A Song of Ice and Fire') && substr_count($h, 'class="shelf-item') === 5);
+$book2 = db('SELECT * FROM books WHERE id = 2')[0];
+$form = ['action' => 'save', 'title' => $book2['title'], 'author' => $book2['author'], 'isbn' => $book2['isbn'], 'category_id' => $book2['category_id'],
+    'publisher' => (string) $book2['publisher'], 'publish_year' => (string) $book2['publish_year'], 'pages' => (string) $book2['pages'],
+    'language' => $book2['language'], 'shelf_location' => (string) $book2['shelf_location'], 'description' => (string) $book2['description']];
+$h = $a->post('admin/manage_books.php?action=edit&id=2', $form + ['series' => 'Test series', 'series_no' => '0', 'featured_rank' => '1'], 'admin/manage_books.php?action=edit&id=2');
+$bad = has($h, 'Number in the series must be 1 or more');
+$a->post('admin/manage_books.php?action=edit&id=2', $form + ['series' => 'Classic CS', 'series_no' => '1', 'featured_rank' => '18'], 'admin/manage_books.php?action=edit&id=2');
+$row = db('SELECT series, series_no, featured_rank FROM books WHERE id = 2')[0];
+$home = $g->get('index.php');
+tc('T58', 'Librarian puts a book in the front row (series + position); a wrong number is refused',
+    $bad && $row['series'] === 'Classic CS' && (int) $row['featured_rank'] === 18 && has($home, 'data-series="classic-cs"'));
+$a->post('admin/manage_books.php?action=edit&id=2', $form + ['series' => '', 'series_no' => '', 'featured_rank' => ''], 'admin/manage_books.php?action=edit&id=2');
 
 // logout
 $h = $s->post('logout.php', [], 'index.php');

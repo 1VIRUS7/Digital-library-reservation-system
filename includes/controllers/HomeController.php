@@ -5,8 +5,9 @@
 class HomeController extends Controller
 {
     /**
-     * index.php - the home page: search box, numbers, categories,
-     * new books and the most borrowed books. Everything comes from the database.
+     * index.php - the home page: search box, numbers, the featured series
+     * (front row), categories, new books and the most borrowed books.
+     * Everything comes from the database.
      */
     public function index(): void
     {
@@ -14,6 +15,13 @@ class HomeController extends Controller
         $totals     = $bookModel->totals();
         $categories = (new Category())->allWithCounts();
         $latest     = $bookModel->latest(4);
+
+        // The front row: the featured books, grouped by series
+        // (a book without a series is a group of its own, e.g. The Hobbit).
+        $featuredGroups = [];
+        foreach ($bookModel->featured() as $book) {
+            $featuredGroups[$book['series'] ?: $book['title']][] = $book;
+        }
         $popular    = $bookModel->popular(4);
         $readers    = (new User())->countByRole('reader');
 
@@ -28,7 +36,7 @@ class HomeController extends Controller
         $pageTitle = 'Home';
 
         $this->render('home/index', compact(
-            'categories', 'latest', 'myCurrent', 'myLate', 'popular', 'readers', 'totals',
+            'categories', 'featuredGroups', 'latest', 'myCurrent', 'myLate', 'popular', 'readers', 'totals',
             'pageTitle'
         ));
     }

@@ -42,7 +42,7 @@ HOW TO RUN IT (XAMPP on Windows)
 3. Open  http://localhost/phpmyadmin  ->  "Import" tab  ->  choose the
    file  library-system\sql\database.sql  ->  press "Import" (or "Go").
    It creates the database "library_db" with 9 tables and the big sample
-   catalogue (16 categories, 1,009 books). For the short 5-10 rows version
+   catalogue (16 categories, 1,023 books). For the short 5-10 rows version
    import sql\small\database-small.sql instead.
 
 4. Open  http://localhost/library-system  in the browser.
@@ -86,6 +86,13 @@ THE BOOK CATALOGUE (sql/database.sql)
                  by Open Library readers. Data and covers from Open
                  Library (openlibrary.org); covers saved locally in
                  assets/uploads/covers (no CDN).
+  Books 1010-1023  the rest of the FEATURED SERIES shown first on the
+                 home page ("front row"): A Song of Ice and Fire 1-5,
+                 Harry Potter 2-7 (book 1 is book 10) and Silo 1-3
+                 (Wool, Shift, Dust). The Hobbit (16) and Dune (19) are
+                 in the front row too. The librarian chooses the front
+                 row in Books -> Edit ("Series", "Book no.", "Home page
+                 front row").
 
 
 WHAT TO TRY
@@ -105,8 +112,13 @@ Librarian (librarian@library.test):
   - Reports: most borrowed books, late books, late returns, CSV export.
 Admin (admin@library.test): everything above + Users (add, edit, block,
   delete, change role).
-Everyone: the moon button in the top bar switches to the dark theme
-  (the browser remembers it).
+Everyone: the site opens in the DARK theme (the main theme); the sun /
+  moon button in the top bar switches to the light theme and back (the
+  browser remembers it). On the home page, the "Featured series" buttons
+  show one series; the catalogue search also finds a series ("silo").
+
+ONLINE VERSION: see DEPLOY.md (Render: free, sign in with GitHub; or
+  InfinityFree; or a public GitHub Codespaces port).
 
 AJAX (the page changes without reloading - all in assets/js/ajax.js)
   1. Catalogue: suggestions while typing a title   ajax/suggest.php
@@ -145,11 +157,12 @@ FOLDERS
                          ImageUploader, LibraryException
   includes/              config.php, db.php, auth.php, functions.php,
                          init.php (loads everything, every page needs it)
-  assets/           css/main.css (light + dark theme), js/main.js,
+  assets/           css/main.css (dark + light theme), fonts/ (Inter and
+                    Fraunces, SIL Open Font License), js/main.js,
                     js/ajax.js (every Ajax request), img/, uploads/covers/,
                     vendor/ (Bootstrap 4.6.1 and jQuery 3.6.0)
   sql/database.sql  the tables + the BIG sample catalogue: 16 categories,
-                    1,009 real books, 1,941 copies (the site uses this one)
+                    1,023 real books, 1,983 copies (the site uses this one)
   sql/small/database-small.sql
                     the same tables with the SHORT sample data, 5-10 rows
                     in each table, as the course guide asks. Import it
@@ -167,8 +180,8 @@ TESTS (optional, from the project folder in a command window)
       Database Singleton.
 
   C:\xampp\php\php.exe tests\http_tests.php http://localhost/library-system
-      53 tests on the real pages and the Ajax answers (reader,
-      librarian, admin).
+      58 tests on the real pages, the Ajax answers, the featured
+      series and the dark theme (reader, librarian, admin).
       It CHANGES the data: import sql\database.sql again before and after.
 
   C:\xampp\php\php.exe tests\singleton_demo.php

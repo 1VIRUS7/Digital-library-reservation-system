@@ -5,13 +5,15 @@
 --      mysql -u root < sql/small/database-small.sql
 --  SHORT version: 5-10 sample rows per table (9 books, 10 copies), as the
 --  course guide asks. sql/database.sql is the same with the large catalogue.
---  LARGE catalogue: 16 categories, 1009 books, 1941 copies.
+--  LARGE catalogue: 16 categories, 1023 books, 1983 copies.
 --  Books 10-1009: 1000 of the greatest books of all time (books already
 --  in rows 1-9 are not repeated): the "1001 Books You Must Read Before You Die"
 --  list plus classics of poetry, drama, philosophy, history and science, ordered
 --  by Open Library readers. Data from Open Library (openlibrary.org): ISBN,
 --  publisher, year and pages of one English edition; covers saved in
 --  assets/uploads/covers. (sql/small/database-small.sql has the short version.)
+--  Books 1010-1023 + 10, 16, 19: the featured series of the home page front
+--  row (A Song of Ice and Fire, Harry Potter, The Hobbit, Dune, Silo).
 --  Sample dates are relative to the day you import the file, so the
 --  "on time / close / late" colours always show up in the demo.
 -- =====================================================================
@@ -81,12 +83,17 @@ CREATE TABLE books (
   shelf_location VARCHAR(30)  NULL,
   description    TEXT NULL,
   cover          VARCHAR(255) NULL,                 -- file name in assets/uploads/covers
+  series         VARCHAR(100) NULL,                 -- e.g. 'Harry Potter' (NULL = a single book)
+  series_no      TINYINT UNSIGNED NULL,             -- its number in the series (1, 2, 3 ...)
+  featured_rank  SMALLINT UNSIGNED NULL,            -- place in the home page front row (NULL = not shown)
   created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at     DATETIME NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_books_isbn (isbn),
   KEY idx_books_title (title),
   KEY idx_books_author (author),
+  KEY idx_books_series (series),
+  KEY idx_books_featured (featured_rank),
   CONSTRAINT fk_books_category FOREIGN KEY (category_id)
     REFERENCES categories (id) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -272,7 +279,7 @@ INSERT INTO books (id, category_id, title, author, isbn, publisher, publish_year
  'Networking from the application layer down: HTTP, DNS, TCP, routing, link layer and network security.', 'book-8.png', NOW() - INTERVAL 30 DAY),
 (9, 6, 'Palace Walk', 'Naguib Mahfouz', '9780385264662', 'Anchor Books', 1991, 498, 'English', 'LT-F1',
  'The first part of the Cairo Trilogy: the life of the al-Sayyid family in Cairo around the 1919 revolution.', 'book-9.png', NOW() - INTERVAL 10 DAY),
-(10, 13, 'Harry Potter and the Philosopher''s Stone', 'J. K. Rowling', '9780545582889', 'Scholastic', 2013, 336, 'English', 'CY-N1',
+(10, 13, 'Harry Potter and the Philosopher''s Stone', 'J. K. Rowling', '9780747532699', 'Bloomsbury', 1997, 223, 'English', 'CY-N1',
  'Turning the envelope over, his hand trembling, Harry saw a purple wax seal bearing a coat of arms; a lion, an eagle, a badger and a snake surrounding a large letter ''H''. HARRY POTTER has never even heard of Hogwarts when the LETTERS start dropping on the doormat at number four, Privet Drive. Addressed in GREEN INK on yellowish parchment with a PURPLE SEAL, they are swiftly confiscated by his GRISLY aunt and uncle. Then, on Harry''s eleventh birthday, a great beetle-eyed giant of a man called RUBEUS HAGRID bursts in with some ASTONISHING news: Harry Potter is a wizard, and he has a place at Hogwarts School of Witchcraft and Wizardry. A classic of world literature and thought. #1 of this library''s 1000 greatest books, ranked by Open Library readers.', 'book-10.jpg', NOW() - INTERVAL 15 DAY),
 (11, 11, 'Nineteen Eighty-Four', 'George Orwell', '9780143425809', 'Penguin Books', 2015, 314, 'English', 'SF-L1',
  'One of the most celebrated classics of the twentieth century, this cautionary tale of a man trapped under the gaze of an authoritarian state is more relevant now than ever before. Winston Smith works in the Ministry of Truth-or Minitrue as it is called in Newspeak-where he alters newspapers and reports to follow the arbitrary dictates of Big Brother''s propaganda. Beneath his outward conformity, however, Winston dreams of sharing his treasonable thoughts and breaking through the loneliness in which he lives. A classic of world literature and thought. #2 of this library''s 1000 greatest books, ranked by Open Library readers.', 'book-11.jpg', NOW() - INTERVAL 22 DAY),
@@ -284,13 +291,13 @@ INSERT INTO books (id, category_id, title, author, isbn, publisher, publish_year
  'The Art of War is an ancient Chinese military treatise dating from the Late Spring and Autumn Period. The work, which is attributed to the ancient Chinese military strategist Sun Tzu A classic of world literature and thought. #5 of this library''s 1000 greatest books, ranked by Open Library readers.', 'book-14.jpg', NOW() - INTERVAL 115 DAY),
 (15, 6, 'Animal Farm', 'George Orwell', '9780307261236', 'Listening Library', 2006, 128, 'English', 'LT-F4',
  'Animal Farm is a brilliant political satire and a powerful and affecting story of revolutions and idealism, power and corruption. ''All animals are equal. But some animals are more equal than others.'' Mr Jones of Manor Farm is so lazy and drunken that one day he forgets to feed his livestock. The ensuing rebellion under the leadership of the pigs Napoleon and Snowball leads to the animals taking over the farm. Vowing to eliminate the terrible inequities of the farmyard, the renamed Animal Farm is organised to benefit all who walk on four legs. But as time passes, the ideals of the rebellion are corrupted, then forgotten. One of the "1001 Books You Must Read Before You Die". #6 of this library''s 1000 greatest books, ranked by Open Library readers.', 'book-15.jpg', NOW() - INTERVAL 309 DAY),
-(16, 11, 'The Hobbit', 'J. R. R. Tolkien', '9780395520215', 'Houghton Mifflin Company', 1984, 290, 'English', 'SF-L2',
+(16, 11, 'The Hobbit', 'J. R. R. Tolkien', '9780618260300', 'Houghton Mifflin', 2001, 320, 'English', 'SF-L2',
  'The Hobbit is a tale of high adventure, undertaken by a company of dwarves in search of dragon-guarded gold. A reluctant partner in this perilous quest is Bilbo Baggins, a comfort-loving unambitious hobbit, who surprises even himself by his resourcefulness and skill as a burglar. Encounters with trolls, goblins, dwarves, elves, and giant spiders, conversations with the dragon, Smaug, and a rather unwilling presence at the Battle of Five Armies are just some of the adventures that befall Bilbo. Bilbo Baggins has taken his place among the ranks of the immortals of children’s fiction. One of the "1001 Books You Must Read Before You Die". #7 of this library''s 1000 greatest books, ranked by Open Library readers.', 'book-16.jpg', NOW() - INTERVAL 529 DAY),
 (17, 13, 'The Little Prince', 'Antoine de Saint-Exupéry', '9781547205257', 'Enrique Sainz', 1994, 260, 'English', 'CY-N2',
  'A children''s classic by Antoine de Saint-Exupéry, first published in 1971. One of the "1001 Books You Must Read Before You Die". #8 of this library''s 1000 greatest books, ranked by Open Library readers.', 'book-17.jpg', NOW() - INTERVAL 109 DAY),
 (18, 10, 'The Metamorphosis', 'Franz Kafka', '9781398829862', 'Arcturus Publishing Limited', 2026, 95, 'English', 'SS-K1',
  'Metamorphosis (German: Die Verwandlung) is a novella written by Franz Kafka which was first published in 1915. One of Kafka''s best-known works, Metamorphosis tells the story of salesman Gregor Samsa, who wakes one morning to find himself inexplicably transformed into a huge insect (German: ungeheueres Ungeziefer, lit. "monstrous vermin") and subsequently struggles to adjust to this new condition. The novella has been widely discussed among literary critics, with differing interpretations being offered. In popular culture and adaptations of the novella, the insect is commonly depicted as a cockroach. A classic of world literature and thought. #9 of this library''s 1000 greatest books, ranked by Open Library readers.', 'book-18.jpg', NOW() - INTERVAL 560 DAY),
-(19, 11, 'Dune', 'Frank Herbert', '9780425038918', 'Berkley', 1978, 533, 'English', 'SF-L3',
+(19, 11, 'Dune', 'Frank Herbert', '9780441013593', 'Ace Books', 2005, 528, 'English', 'SF-L3',
  'Set on the desert planet Arrakis, Dune is the story of the boy Paul Atreides, heir to a noble family tasked with ruling an inhospitable world where the only thing of value is the "spice" melange, a drug capable of extending life and enhancing consciousness. Coveted across the known universe, melange is a prize worth killing for... When House Atreides is betrayed, the destruction of Paul''s family will set the boy on a journey toward a destiny greater than he could ever have imagined. And as he evolves into the mysterious man known as Muad''Dib, he will bring to fruition humankind''s most ancient and unattainable dream. A classic of world literature and thought. #10 of this library''s 1000 greatest books, ranked by Open Library readers.', 'book-19.jpg', NOW() - INTERVAL 284 DAY),
 (20, 14, 'Man''s Search for Meaning', 'Viktor E. Frankl', '9780807014264', 'Beacon Press', 1963, 154, 'English', 'PR-P1',
  'Psychiatrist Viktor Frankl''s memoir has riveted generations of readers with its descriptions of life in Nazi death camps and its lessons for spiritual survival. Based on his own experience and the stories of his patients, Frankl argues that we cannot avoid suffering but we can choose how to cope with it, find meaning in it, and move forward with renewed purpose. At the heart of his theory, known as logotherapy, is a conviction that the primary human drive is not pleasure but the pursuit of what we find meaningful. A classic of world literature and thought. #11 of this library''s 1000 greatest books, ranked by Open Library readers.', 'book-20.jpg', NOW() - INTERVAL 143 DAY),
@@ -2271,7 +2278,35 @@ INSERT INTO books (id, category_id, title, author, isbn, publisher, publish_year
 (1008, 6, 'The Honorary Consul', 'Graham Greene', '9780670378722', 'Viking Press', 1983, 334, 'English', 'LT-F658',
  'In a provincial Argentinean town, Charley Fortnum, a British consul with dubious authority and a weakness for drink, is kidnapped by Paraguayan revolutionaries who have mistaken him for the American ambassador. Dr. Eduardo Plarr, a local physician with his own divided loyalties, serves as the negotiator between the rebels and the authorities. These fumbling characters play out an absurd drama of failure, hope, love, and betrayal against a backdrop of political chaos. <b<iThe Honorary Consul</i</b is both a gripping novel of suspense and a penetrating psychological and sociological study of personal and political corruption. One of the "1001 Books You Must Read Before You Die". #999 of this library''s 1000 greatest books, ranked by Open Library readers.', 'book-1008.jpg', NOW() - INTERVAL 97 DAY),
 (1009, 6, 'The Vice-consul', 'Marguerite Duras', '9780394558981', 'Pantheon Books', 1987, 169, 'English', 'LT-F659',
- 'Suspended and awaiting his next assignment, the French Vice-Consul at Lahore falls hopelessly in love with the French ambassador''s wife. One of the "1001 Books You Must Read Before You Die". #1000 of this library''s 1000 greatest books, ranked by Open Library readers.', 'book-1009.jpg', NOW() - INTERVAL 447 DAY);
+ 'Suspended and awaiting his next assignment, the French Vice-Consul at Lahore falls hopelessly in love with the French ambassador''s wife. One of the "1001 Books You Must Read Before You Die". #1000 of this library''s 1000 greatest books, ranked by Open Library readers.', 'book-1009.jpg', NOW() - INTERVAL 447 DAY),
+(1010, 11, 'A Game of Thrones', 'George R. R. Martin', '9780553573404', 'Bantam Books', 1997, 835, 'English', 'SF-L51',
+ 'Summers span decades and winters can last a lifetime in the Seven Kingdoms of Westeros. When Lord Eddard Stark of Winterfell is called south to serve King Robert Baratheon, his family is pulled into a deadly struggle for the Iron Throne, while beyond the Wall an ancient threat stirs and across the sea the exiled Daenerys Targaryen plans her return. Book 1 of A Song of Ice and Fire and the novel behind the first season of HBO''s Game of Thrones.', 'book-1010.jpg', NOW() - INTERVAL 160 DAY),
+(1011, 11, 'A Clash of Kings', 'George R. R. Martin', '9780553579901', 'Bantam Books', 2000, 1040, 'English', 'SF-L52',
+ 'A comet the colour of blood splits the sky as five kings claim the Iron Throne. Robb Stark, Stannis and Renly Baratheon and Balon Greyjoy go to war against the boy king Joffrey, Jon Snow rides beyond the Wall, and Daenerys looks for allies in the east. Book 2 of A Song of Ice and Fire, adapted as season 2 of HBO''s Game of Thrones.', 'book-1011.jpg', NOW() - INTERVAL 161 DAY),
+(1012, 11, 'A Storm of Swords', 'George R. R. Martin', '9780553573428', 'Bantam Books', 2005, 1177, 'English', 'SF-L53',
+ 'The War of the Five Kings takes its bloodiest turns, the wildlings march on the Wall, and Daenerys raises an army in Slaver''s Bay. For many readers the best book of the series. Book 3 of A Song of Ice and Fire, adapted as seasons 3 and 4 of HBO''s Game of Thrones.', 'book-1012.jpg', NOW() - INTERVAL 162 DAY),
+(1013, 11, 'A Feast for Crows', 'George R. R. Martin', '9780553801507', 'Bantam Books', 2005, 753, 'English', 'SF-L54',
+ 'The war seems to be over, and the Seven Kingdoms are left to the scavengers. Cersei rules in King''s Landing, Brienne searches for Sansa Stark, Arya trains in Braavos, and the Ironborn and Dorne make their own moves. Book 4 of A Song of Ice and Fire: it follows the south while A Dance with Dragons follows the north and the east at the same time.', 'book-1013.jpg', NOW() - INTERVAL 163 DAY),
+(1014, 11, 'A Dance with Dragons', 'George R. R. Martin', '9780002247399', 'Harper Voyager', 2011, 1040, 'English', 'SF-L55',
+ 'Daenerys struggles to rule Meereen as her enemies gather, Jon Snow, now Lord Commander of the Night''s Watch, faces the wildlings and the coming winter, and Tyrion flees across the narrow sea. Book 5 of A Song of Ice and Fire, parts of which became seasons 5 and 6 of HBO''s Game of Thrones.', 'book-1014.jpg', NOW() - INTERVAL 164 DAY),
+(1015, 13, 'Harry Potter and the Chamber of Secrets', 'J. K. Rowling', '9780747538486', 'Bloomsbury', 1998, 251, 'English', 'CY-N27',
+ 'Harry''s second year at Hogwarts begins with a warning from a house-elf and a flying car. Soon students are found petrified, a voice whispers inside the walls, and the legend of the Chamber of Secrets and Salazar Slytherin''s monster comes alive. Book 2 of Harry Potter (film: 2002).', 'book-1015.jpg', NOW() - INTERVAL 165 DAY),
+(1016, 13, 'Harry Potter and the Prisoner of Azkaban', 'J. K. Rowling', '9780747546290', 'Bloomsbury', 1999, 317, 'English', 'CY-N28',
+ 'Sirius Black, the first prisoner ever to escape from Azkaban, is said to be after Harry. With Dementors guarding the school, a new Defence Against the Dark Arts teacher with a secret and Hermione''s impossible timetable, Harry learns the truth about the night his parents died. Book 3 of Harry Potter (film: 2004).', 'book-1016.jpg', NOW() - INTERVAL 166 DAY),
+(1017, 13, 'Harry Potter and the Goblet of Fire', 'J. K. Rowling', '9780747546245', 'Bloomsbury', 2000, 636, 'English', 'CY-N29',
+ 'Hogwarts hosts the Triwizard Tournament, and Harry''s name comes out of the Goblet of Fire although he is too young to enter. Dragons, merpeople and a deadly maze wait for him, and the tournament ends with the return of Lord Voldemort. Book 4 of Harry Potter (film: 2005).', 'book-1017.jpg', NOW() - INTERVAL 167 DAY),
+(1018, 13, 'Harry Potter and the Order of the Phoenix', 'J. K. Rowling', '9780747551003', 'Bloomsbury', 2003, 766, 'English', 'CY-N30',
+ 'Nobody believes Harry that Voldemort is back. The Ministry of Magic sends Dolores Umbridge to control Hogwarts, so Harry, Ron and Hermione secretly teach other students to defend themselves while the Order of the Phoenix fights in the shadows. Book 5 of Harry Potter (film: 2007).', 'book-1018.jpg', NOW() - INTERVAL 168 DAY),
+(1019, 13, 'Harry Potter and the Half-Blood Prince', 'J. K. Rowling', '9780747581086', 'Bloomsbury', 2005, 607, 'English', 'CY-N31',
+ 'As Voldemort grows stronger, Dumbledore shows Harry memories of the young Tom Riddle to find the secret of his survival, while Harry finds an old potions book that once belonged to the "Half-Blood Prince". Book 6 of Harry Potter (film: 2009).', 'book-1019.jpg', NOW() - INTERVAL 169 DAY),
+(1020, 13, 'Harry Potter and the Deathly Hallows', 'J. K. Rowling', '9780747591054', 'Bloomsbury', 2007, 607, 'English', 'CY-N32',
+ 'Harry, Ron and Hermione leave Hogwarts to hunt down Voldemort''s Horcruxes, learn the legend of the Deathly Hallows and come back for the final battle of Hogwarts. Book 7 of Harry Potter, the last one (filmed in two parts, 2010 and 2011).', 'book-1020.jpg', NOW() - INTERVAL 170 DAY),
+(1021, 11, 'Wool', 'Hugh Howey', '9781476735115', 'Simon & Schuster', 2013, 528, 'English', 'SF-L56',
+ 'What is left of humanity lives in a giant silo, 144 floors under the ground, and sees the ruined world outside only on a screen. When the sheriff asks to go outside, Juliette, a mechanic from the down deep, takes his job and starts to uncover the lies the silo is built on. Book 1 of the Silo series and the novel behind the Apple TV+ series Silo.', 'book-1021.jpg', NOW() - INTERVAL 171 DAY),
+(1022, 11, 'Shift', 'Hugh Howey', '9780099580478', 'Arrow Books', 2013, 448, 'English', 'SF-L57',
+ 'A young congressman, Donald Keene, is asked to help design a huge underground building, and learns too late what it is for. Moving between the world before the end and the first shifts inside the silos, this prequel tells who built the silos and why. Book 2 of the Silo series.', 'book-1022.jpg', NOW() - INTERVAL 172 DAY),
+(1023, 11, 'Dust', 'Hugh Howey', '9781490904382', 'Broad Reach Publishing', 2013, 464, 'English', 'SF-L58',
+ 'Juliette, now the mayor of Silo 18, knows the truth about the other silos and wants to dig her way to Silo 17, while Donald, awake in Silo 1, tries to stop the people who decide which silos live and which die. Book 3 of the Silo series, the end of the trilogy.', 'book-1023.jpg', NOW() - INTERVAL 173 DAY);
 
 INSERT INTO book_copies (id, book_id, barcode, status, condition_note) VALUES
 (1,  1, 'B0001-01', 'on_loan',   'Good'),
@@ -4214,7 +4249,69 @@ INSERT INTO book_copies (id, book_id, barcode, status, condition_note) VALUES
 (1938, 1007, 'B1007-01', 'available', 'New'),
 (1939, 1008, 'B1008-01', 'available', 'Good'),
 (1940, 1009, 'B1009-01', 'available', 'Good'),
-(1941, 1009, 'B1009-02', 'available', 'Good');
+(1941, 1009, 'B1009-02', 'available', 'Good'),
+(1942, 1010, 'B1010-01', 'available', 'Good'),
+(1943, 1010, 'B1010-02', 'available', 'Good'),
+(1944, 1010, 'B1010-03', 'available', 'New'),
+(1945, 1011, 'B1011-01', 'available', 'Good'),
+(1946, 1011, 'B1011-02', 'available', 'Good'),
+(1947, 1011, 'B1011-03', 'available', 'New'),
+(1948, 1012, 'B1012-01', 'available', 'Good'),
+(1949, 1012, 'B1012-02', 'available', 'Good'),
+(1950, 1012, 'B1012-03', 'available', 'New'),
+(1951, 1013, 'B1013-01', 'available', 'Good'),
+(1952, 1013, 'B1013-02', 'available', 'Good'),
+(1953, 1013, 'B1013-03', 'available', 'New'),
+(1954, 1014, 'B1014-01', 'available', 'Good'),
+(1955, 1014, 'B1014-02', 'available', 'Good'),
+(1956, 1014, 'B1014-03', 'available', 'New'),
+(1957, 1015, 'B1015-01', 'available', 'Good'),
+(1958, 1015, 'B1015-02', 'available', 'Good'),
+(1959, 1015, 'B1015-03', 'available', 'New'),
+(1960, 1016, 'B1016-01', 'available', 'Good'),
+(1961, 1016, 'B1016-02', 'available', 'Good'),
+(1962, 1016, 'B1016-03', 'available', 'New'),
+(1963, 1017, 'B1017-01', 'available', 'Good'),
+(1964, 1017, 'B1017-02', 'available', 'Good'),
+(1965, 1017, 'B1017-03', 'available', 'New'),
+(1966, 1018, 'B1018-01', 'available', 'Good'),
+(1967, 1018, 'B1018-02', 'available', 'Good'),
+(1968, 1018, 'B1018-03', 'available', 'New'),
+(1969, 1019, 'B1019-01', 'available', 'Good'),
+(1970, 1019, 'B1019-02', 'available', 'Good'),
+(1971, 1019, 'B1019-03', 'available', 'New'),
+(1972, 1020, 'B1020-01', 'available', 'Good'),
+(1973, 1020, 'B1020-02', 'available', 'Good'),
+(1974, 1020, 'B1020-03', 'available', 'New'),
+(1975, 1021, 'B1021-01', 'available', 'Good'),
+(1976, 1021, 'B1021-02', 'available', 'Good'),
+(1977, 1021, 'B1021-03', 'available', 'New'),
+(1978, 1022, 'B1022-01', 'available', 'Good'),
+(1979, 1022, 'B1022-02', 'available', 'Good'),
+(1980, 1022, 'B1022-03', 'available', 'New'),
+(1981, 1023, 'B1023-01', 'available', 'Good'),
+(1982, 1023, 'B1023-02', 'available', 'Good'),
+(1983, 1023, 'B1023-03', 'available', 'New');
+
+-- Featured series: the "front row" of the home page (books.featured_rank, 1 = first)
+-- A Song of Ice and Fire, Harry Potter, The Hobbit, Dune, Silo
+UPDATE books SET series = 'Harry Potter', series_no = 1, featured_rank = 6 WHERE id = 10;
+UPDATE books SET series = NULL, series_no = NULL, featured_rank = 13 WHERE id = 16;
+UPDATE books SET series = 'Dune', series_no = 1, featured_rank = 14 WHERE id = 19;
+UPDATE books SET series = 'A Song of Ice and Fire', series_no = 1, featured_rank = 1 WHERE id = 1010;
+UPDATE books SET series = 'A Song of Ice and Fire', series_no = 2, featured_rank = 2 WHERE id = 1011;
+UPDATE books SET series = 'A Song of Ice and Fire', series_no = 3, featured_rank = 3 WHERE id = 1012;
+UPDATE books SET series = 'A Song of Ice and Fire', series_no = 4, featured_rank = 4 WHERE id = 1013;
+UPDATE books SET series = 'A Song of Ice and Fire', series_no = 5, featured_rank = 5 WHERE id = 1014;
+UPDATE books SET series = 'Harry Potter', series_no = 2, featured_rank = 7 WHERE id = 1015;
+UPDATE books SET series = 'Harry Potter', series_no = 3, featured_rank = 8 WHERE id = 1016;
+UPDATE books SET series = 'Harry Potter', series_no = 4, featured_rank = 9 WHERE id = 1017;
+UPDATE books SET series = 'Harry Potter', series_no = 5, featured_rank = 10 WHERE id = 1018;
+UPDATE books SET series = 'Harry Potter', series_no = 6, featured_rank = 11 WHERE id = 1019;
+UPDATE books SET series = 'Harry Potter', series_no = 7, featured_rank = 12 WHERE id = 1020;
+UPDATE books SET series = 'Silo', series_no = 1, featured_rank = 15 WHERE id = 1021;
+UPDATE books SET series = 'Silo', series_no = 2, featured_rank = 16 WHERE id = 1022;
+UPDATE books SET series = 'Silo', series_no = 3, featured_rank = 17 WHERE id = 1023;
 
 -- Loans: dates are relative to today so every colour shows up.
 INSERT INTO loans (id, code, user_id, copy_id, loan_days, status, pickup_deadline, borrowed_at, due_date, returned_at, renew_count, issued_by, created_at) VALUES
@@ -4268,8 +4365,8 @@ INSERT INTO activity_log (user_id, action, details, created_at) VALUES
 -- Keep the AUTO_INCREMENT counters after the sample rows
 ALTER TABLE users        AUTO_INCREMENT = 8;
 ALTER TABLE categories   AUTO_INCREMENT = 17;
-ALTER TABLE books        AUTO_INCREMENT = 1010;
-ALTER TABLE book_copies  AUTO_INCREMENT = 1942;
+ALTER TABLE books        AUTO_INCREMENT = 1024;
+ALTER TABLE book_copies  AUTO_INCREMENT = 1984;
 ALTER TABLE loans        AUTO_INCREMENT = 11;
 ALTER TABLE reservations AUTO_INCREMENT = 6;
 ALTER TABLE fines        AUTO_INCREMENT = 6;

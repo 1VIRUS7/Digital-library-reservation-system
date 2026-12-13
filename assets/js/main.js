@@ -8,7 +8,9 @@
      5. (moved) every Ajax request is in assets/js/ajax.js
      6. Cover image preview before upload
      7. Character counters, print buttons, auto-hide success messages
-     8. Dark / light theme switch (remembered in localStorage)
+     8. Dark / light theme switch (dark is the main theme, remembered in localStorage)
+     9. Type-to-filter box for long drop-downs (desk loan)
+    10. Featured series on the home page: series buttons + arrows
    ===================================================================== */
 (function () {
     'use strict';
@@ -214,19 +216,54 @@
     });
 
     /* ---- 8. Dark / light theme ------------------------------------ */
-    // The choice is saved in the browser (localStorage); the small script in
-    // layout/header.php applies it before the page is drawn.
+    // Dark is the main theme (<html data-theme="dark"> in layout/header.php).
+    // The sun / moon button switches to light and back; the choice is saved in
+    // the browser (localStorage) and the small script in the <head> applies it
+    // before the page is drawn.
+    var themeColor = document.querySelector('meta[name="theme-color"]');
     document.querySelectorAll('.js-theme-toggle').forEach(function (button) {
         var root = document.documentElement;
         var sync = function () {
-            button.setAttribute('aria-pressed', root.getAttribute('data-theme') === 'dark' ? 'true' : 'false');
+            var dark = root.getAttribute('data-theme') !== 'light';
+            button.setAttribute('aria-pressed', dark ? 'true' : 'false');
+            button.setAttribute('aria-label', dark ? 'Dark theme' : 'Light theme');
+            button.title = dark ? 'Switch to the light theme' : 'Switch to the dark theme';
+            if (themeColor) { themeColor.setAttribute('content', dark ? '#0a0e1a' : '#f6f4ef'); }
         };
         sync();
         button.addEventListener('click', function () {
-            var dark = root.getAttribute('data-theme') !== 'dark';
-            if (dark) { root.setAttribute('data-theme', 'dark'); } else { root.removeAttribute('data-theme'); }
+            var dark = root.getAttribute('data-theme') === 'light';   // light now -> go dark
+            root.setAttribute('data-theme', dark ? 'dark' : 'light');
             try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) { /* private mode */ }
             sync();
         });
+    });
+
+    /* ---- 10. Featured series (home page front row) ---------------- */
+    // The series buttons show one series (or all); the arrows scroll the row.
+    // Without JavaScript the row still scrolls sideways and shows every book.
+    document.querySelectorAll('.featured').forEach(function (section) {
+        var shelf = section.querySelector('.js-shelf');
+        if (!shelf) { return; }
+        var pills = section.querySelectorAll('.js-series-pill');
+        pills.forEach(function (pill) {
+            pill.addEventListener('click', function () {
+                var series = pill.getAttribute('data-series');
+                pills.forEach(function (p) {
+                    var on = p === pill;
+                    p.classList.toggle('is-active', on);
+                    p.setAttribute('aria-pressed', on ? 'true' : 'false');
+                });
+                shelf.querySelectorAll('.shelf-item').forEach(function (item) {
+                    item.classList.toggle('is-hidden', series !== 'all' && item.getAttribute('data-series') !== series);
+                });
+                shelf.scrollLeft = 0;
+            });
+        });
+        var step = function (dir) { shelf.scrollBy({ left: dir * shelf.clientWidth * 0.8, behavior: 'smooth' }); };
+        var prev = section.querySelector('.js-shelf-prev');
+        var next = section.querySelector('.js-shelf-next');
+        if (prev) { prev.addEventListener('click', function () { step(-1); }); }
+        if (next) { next.addEventListener('click', function () { step(1); }); }
     });
 }());

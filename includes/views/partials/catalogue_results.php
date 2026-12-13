@@ -46,6 +46,7 @@
                         <td>
                             <a href="<?= url('details.php?id=' . (int) $book['id']) ?>" class="font-weight-bold text-reset"><?= e($book['title']) ?></a>
                             <div class="small text-muted"><?= e($book['author']) ?><?= $book['publish_year'] ? ' &middot; ' . (int) $book['publish_year'] : '' ?></div>
+                            <?php if ($book['series']): ?><span class="badge badge-series mt-1"><?= e($book['series']) ?><?= $book['series_no'] ? ' &middot; Book ' . (int) $book['series_no'] : '' ?></span><?php endif; ?>
                         </td>
                         <td class="d-none d-md-table-cell"><span class="badge badge-light border"><?= e($book['category_name']) ?></span></td>
                         <td class="d-none d-lg-table-cell small text-monospace"><?= e($book['isbn']) ?></td>

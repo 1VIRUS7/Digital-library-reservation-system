@@ -1,0 +1,12 @@
+# Not needed inside the online version (deploy/Dockerfile)
+.git
+.gitignore
+.gitattributes
+.devcontainer
+.vscode
+docs
+tests
+*.md
+README.txt
+*.zip
+includes/db.local.php

@@ -3,7 +3,7 @@
  * View of details.php (controller: CatalogueController::show()).
  * It only shows the data it gets from the controller:
  * $available, $blocker, $book, $copies, $id, $isReader, $myWaiting,
- * $nextBack, $related, $waiting.
+ * $nextBack, $related, $series (the books of its series, in order), $waiting.
  */
 ?>
 <nav aria-label="breadcrumb">
@@ -22,6 +22,9 @@
 
     <div class="col-md-8 col-lg-5 mb-4">
         <span class="badge badge-light border mb-2"><?= e($book['category_name']) ?></span>
+        <?php if ($book['series']): ?>
+            <a href="#series" class="badge badge-series mb-2 ml-1"><?= $book['series_no'] ? 'Book ' . (int) $book['series_no'] . ' of ' . count($series) . ' &middot; ' : '' ?><?= e($book['series']) ?></a>
+        <?php endif; ?>
         <h1 class="book-title"><?= e($book['title']) ?></h1>
         <p class="lead text-muted mb-3">by <?= e($book['author']) ?></p>
         <?php if ($book['description']): ?>
@@ -30,6 +33,7 @@
 
         <table class="table table-sm book-facts mb-0">
             <tbody>
+                <?php if ($book['series']): ?><tr><th scope="row">Series</th><td><?= e($book['series']) ?><?= $book['series_no'] ? ', book ' . (int) $book['series_no'] : '' ?></td></tr><?php endif; ?>
                 <tr><th scope="row">ISBN</th><td class="text-monospace"><?= e($book['isbn']) ?></td></tr>
                 <tr><th scope="row">Publisher</th><td><?= e($book['publisher'] ?? '-') ?><?= $book['publish_year'] ? ', ' . (int) $book['publish_year'] : '' ?></td></tr>
                 <tr><th scope="row">Pages</th><td><?= $book['pages'] ? (int) $book['pages'] : '-' ?></td></tr>
@@ -117,6 +121,31 @@
         </div>
     </div>
 </section>
+
+<?php if (count($series) > 1): ?>
+<section class="mb-5" id="series">
+    <h2 class="section-title h4 mb-1">In this series: <?= e($book['series']) ?></h2>
+    <p class="small text-muted mb-3"><?= plural(count($series), 'book') ?>, in reading order.</p>
+    <div class="shelf">
+        <?php foreach ($series as $item): ?>
+            <article class="shelf-item<?= (int) $item['id'] === $id ? ' is-current' : '' ?>">
+                <a href="<?= url('details.php?id=' . (int) $item['id']) ?>" class="shelf-link"<?= (int) $item['id'] === $id ? ' aria-current="page"' : '' ?>>
+                    <div class="shelf-cover">
+                        <?= book_cover($item) ?>
+                        <?php if ($item['series_no']): ?><span class="shelf-no" aria-hidden="true"><?= (int) $item['series_no'] ?></span><?php endif; ?>
+                    </div>
+                    <div class="shelf-series"><?= $item['series_no'] ? 'Book ' . (int) $item['series_no'] : '&nbsp;' ?><?= (int) $item['id'] === $id ? ' &middot; you are here' : '' ?></div>
+                    <h3 class="shelf-title"><?= e($item['title']) ?></h3>
+                    <div class="shelf-meta">
+                        <span class="dot <?= (int) $item['available_copies'] > 0 ? 'dot-ok' : 'dot-out' ?>" aria-hidden="true"></span>
+                        <?= (int) $item['available_copies'] > 0 ? (int) $item['available_copies'] . ' of ' . (int) $item['total_copies'] . ' free' : 'All on loan' ?>
+                    </div>
+                </a>
+            </article>
+        <?php endforeach; ?>
+    </div>
+</section>
+<?php endif; ?>
 
 <?php if ($related): ?>
 <section class="mb-4">

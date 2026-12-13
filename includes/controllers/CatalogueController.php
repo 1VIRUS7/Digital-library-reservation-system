@@ -58,7 +58,7 @@ class CatalogueController extends Controller
 
     /**
      * details.php?id= - one book: its details, the status of every copy,
-     * and the Borrow / Reserve button.
+     * the Borrow / Reserve button and the other books of its series.
      */
     public function show(): void
     {
@@ -72,6 +72,7 @@ class CatalogueController extends Controller
         $reservations = new Reservation();
         $waiting      = $reservations->waitingCount($id);
         $related      = (new Book())->related($id, (int) $book['category_id'], 4);
+        $series       = $book['series'] ? (new Book())->inSeries($book['series']) : [];
         $available    = (int) $book['available_copies'];
 
         // The earliest date a copy should come back (for books with no free copy).
@@ -97,7 +98,7 @@ class CatalogueController extends Controller
 
         $this->render('catalogue/details', compact(
             'available', 'blocker', 'book', 'copies', 'id', 'isReader', 'myWaiting', 'nextBack',
-            'related', 'waiting', 'pageTitle'
+            'related', 'series', 'waiting', 'pageTitle'
         ));
     }
 

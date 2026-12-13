@@ -60,6 +60,9 @@ class AdminBookController extends AdminController
                   ->integer('pages', 'Pages', 1, 20000)
                   ->maxLength('language', 40, 'Language')
                   ->maxLength('shelf_location', 30, 'Shelf')
+                  ->maxLength('series', 100, 'Series')
+                  ->integer('series_no', 'Number in the series', 1, 99)
+                  ->integer('featured_rank', 'Front row position', 1, 999)
                   ->maxLength('description', 3000, 'Description');
                 if (!$isEdit) {
                     $v->required('copies', 'Number of copies')->integer('copies', 'Number of copies', 0, 20);
@@ -116,10 +119,11 @@ class AdminBookController extends AdminController
             [$rows]    = $books->search($filters, $paginator->perPage, $paginator->offset());
         }
 
-        $pageTitle = $action === 'add' ? 'Add a book' : ($action === 'edit' ? 'Edit a book' : 'Books');
+        $seriesNames = ($action === 'add' || $action === 'edit') ? $books->seriesNames() : [];
+        $pageTitle   = $action === 'add' ? 'Add a book' : ($action === 'edit' ? 'Edit a book' : 'Books');
 
         $this->render('admin/books', compact(
-            'action', 'book', 'categories', 'errors', 'filters', 'paginator', 'rows', 'pageTitle'
+            'action', 'book', 'categories', 'errors', 'filters', 'paginator', 'rows', 'seriesNames', 'pageTitle'
         ));
     }
 }

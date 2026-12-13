@@ -74,12 +74,17 @@ CREATE TABLE books (
   shelf_location VARCHAR(30)  NULL,
   description    TEXT NULL,
   cover          VARCHAR(255) NULL,                 -- file name in assets/uploads/covers
+  series         VARCHAR(100) NULL,                 -- e.g. 'Harry Potter' (NULL = a single book)
+  series_no      TINYINT UNSIGNED NULL,             -- its number in the series (1, 2, 3 ...)
+  featured_rank  SMALLINT UNSIGNED NULL,            -- place in the home page front row (NULL = not shown)
   created_at     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at     DATETIME NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uq_books_isbn (isbn),
   KEY idx_books_title (title),
   KEY idx_books_author (author),
+  KEY idx_books_series (series),
+  KEY idx_books_featured (featured_rank),
   CONSTRAINT fk_books_category FOREIGN KEY (category_id)
     REFERENCES categories (id) ON UPDATE CASCADE ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

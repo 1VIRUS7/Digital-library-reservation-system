@@ -2,7 +2,8 @@
 /**
  * View of admin/manage_books.php (controller: AdminBookController::index()).
  * It only shows the data it gets from the controller:
- * $action, $book, $categories, $errors, $filters, $paginator, $rows.
+ * $action, $book, $categories, $errors, $filters, $paginator, $rows,
+ * $seriesNames (the series already in the catalogue, for the Series box).
  */
 
 // The value of a form field: what was typed (after an error) or the saved value.
@@ -85,6 +86,27 @@ $val = function (string $field, $default = '') use ($book) {
                             <?= field_error($errors, 'shelf_location') ?>
                         </div>
                     </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label for="series">Series</label>
+                            <input type="text" id="series" name="series" class="form-control<?= invalid($errors, 'series') ?>" value="<?= e($val('series')) ?>" maxlength="100" placeholder="e.g. Harry Potter" list="series-list">
+                            <?= field_error($errors, 'series') ?>
+                        </div>
+                        <div class="form-group col-6 col-md-2">
+                            <label for="series_no">Book no.</label>
+                            <input type="number" id="series_no" name="series_no" class="form-control<?= invalid($errors, 'series_no') ?>" value="<?= e($val('series_no')) ?>" min="1" max="99">
+                            <?= field_error($errors, 'series_no') ?: '<div class="invalid-feedback">1 to 99.</div>' ?>
+                        </div>
+                        <div class="form-group col-6 col-md-4">
+                            <label for="featured_rank">Home page front row</label>
+                            <input type="number" id="featured_rank" name="featured_rank" class="form-control<?= invalid($errors, 'featured_rank') ?>" value="<?= e($val('featured_rank')) ?>" min="1" max="999" placeholder="Not shown" aria-describedby="featured-help">
+                            <?= field_error($errors, 'featured_rank') ?: '<div class="invalid-feedback">1 to 999.</div>' ?>
+                            <small id="featured-help" class="form-text text-muted">Position in "Featured series" (1 = first). Empty = not shown.</small>
+                        </div>
+                    </div>
+                    <datalist id="series-list">
+                        <?php foreach ($seriesNames as $name): ?><option value="<?= e($name) ?>"><?php endforeach; ?>
+                    </datalist>
                     <div class="form-group">
                         <label for="description">Description</label>
                         <textarea id="description" name="description" rows="5" class="form-control<?= invalid($errors, 'description') ?>" maxlength="3000" data-counter="#description-counter"><?= e($val('description')) ?></textarea>
