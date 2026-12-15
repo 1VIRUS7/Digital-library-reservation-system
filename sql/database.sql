@@ -2,10 +2,11 @@
 --  Digital Library Reservation System  (SW302 - Web Engineering)
 --  Database: library_db  -  MySQL 5.7+/8 or MariaDB 10.3+ (XAMPP)
 --  Import this file in phpMyAdmin (Import tab) or run:
---      mysql -u root < sql/small/database-small.sql
---  SHORT version: 5-10 sample rows per table (9 books, 10 copies), as the
---  course guide asks. sql/database.sql is the same with the large catalogue.
---  LARGE catalogue: 16 categories, 1023 books, 1983 copies.
+--      mysql -u root < sql/database.sql
+--  LARGE catalogue: 16 categories, 1023 books, 1983 copies. The other
+--  tables (users, loans, reservations, fines, messages, activity_log) have
+--  5-10 sample rows each. sql/small/database-small.sql is the SHORT version
+--  with 5-10 rows in every table (9 books, 10 copies), as the course guide asks.
 --  Books 10-1009: 1000 of the greatest books of all time (books already
 --  in rows 1-9 are not repeated): the "1001 Books You Must Read Before You Die"
 --  list plus classics of poetry, drama, philosophy, history and science, ordered
