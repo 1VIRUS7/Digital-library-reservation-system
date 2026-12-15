@@ -117,7 +117,7 @@ Everyone: the site opens in the DARK theme (the main theme); the sun /
   browser remembers it). On the home page, the "Featured series" buttons
   show one series; the catalogue search also finds a series ("silo").
 
-ONLINE VERSION: see DEPLOY.md (Render: free, sign in with GitHub; or
+ONLINE VERSION: see docs/DEPLOY.md (Render: free, sign in with GitHub; or
   InfinityFree; or a public GitHub Codespaces port).
 
 AJAX (the page changes without reloading - all in assets/js/ajax.js)
@@ -169,7 +169,7 @@ FOLDERS
                     instead if a short data set is wanted.
   tests/            unit_tests.php, http_tests.php, singleton_demo.php
   docs/             screenshots/ (10 pictures), diagrams/ (UML + ERD + MVC),
-                    reports/ (phase 1 and phase 2, PDF + Word),
+                    reports/ (phase 1 and phase 2, PDF),
                     Grading-Proof-Group46.pdf (proof of each grading item).
 
 
