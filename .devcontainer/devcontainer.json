@@ -1,6 +1,6 @@
 // GitHub Codespaces / VS Code Dev Containers setup for the library website.
 // Code > Codespaces > Create codespace on main, wait for the setup to finish,
-// and the site opens on port 8080. See README.md ("Run it on GitHub Codespaces").
+// and the site opens on port 8080. See README.md ("Run it").
 {
 	"name": "Digital Library (PHP 8.3 + Apache + MariaDB)",
 	"dockerComposeFile": "docker-compose.yml",
