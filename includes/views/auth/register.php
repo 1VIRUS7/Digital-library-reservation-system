@@ -62,7 +62,7 @@
                     </div>
                     <div class="form-group">
                         <div class="custom-control custom-checkbox">
-                            <input type="checkbox" class="custom-control-input<?= invalid($errors, 'terms') ?>" id="terms" name="terms" value="1" required <?= isset($_POST['terms']) ? 'checked' : '' ?>>
+                            <input type="checkbox" class="custom-control-input<?= invalid($errors, 'terms') ?>" id="terms" name="terms" value="1" required <?= old('terms') !== '' ? 'checked' : '' ?>>
                             <label class="custom-control-label" for="terms">I accept the library rules: return books on time (late fine <?= money(FINE_PER_DAY) ?> per day).</label>
                             <?= field_error($errors, 'terms') ?: '<div class="invalid-feedback">Please accept the library rules.</div>' ?>
                         </div>

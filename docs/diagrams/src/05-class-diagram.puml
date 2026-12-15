@@ -47,6 +47,7 @@ class Book {
   + search(filters, limit, offset)
   + findDetailed(id)
   + latest(n) / popular(n)
+  + featured(n) / inSeries(series)
   + create(data, cover) / update(...)
   + hasLoans(id) : bool
 }

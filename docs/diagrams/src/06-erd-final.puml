@@ -38,6 +38,9 @@ entity books {
   shelf_location : VARCHAR(30)
   description : TEXT
   cover : VARCHAR(255)
+  series : VARCHAR(100)
+  series_no : TINYINT
+  featured_rank : SMALLINT
   * created_at : DATETIME
   updated_at : DATETIME
 }
