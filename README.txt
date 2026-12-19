@@ -1,6 +1,6 @@
 ======================================================================
   DIGITAL LIBRARY RESERVATION SYSTEM
-  SW302 - Web Engineering & Development - Project card 43 - Group 46
+  SW302 - Web Engineering & Development - Project card 43 - Group 44
   Egyptian Russian University - Faculty of Artificial Intelligence
 ======================================================================
 
@@ -23,7 +23,7 @@ TEAM MEMBERS
   2  Moataz Fekry                  235062
   3  Islam Essam                   235247
   4  Abdelrahman Elsayed           235260
-  5  Mo'men Mohamed                235370
+  5  Mo'men Mohamed                235371
   6  Mohamed Essam                 235420
 
 
@@ -170,7 +170,7 @@ FOLDERS
   tests/            unit_tests.php, http_tests.php, singleton_demo.php
   docs/             screenshots/ (10 pictures), diagrams/ (UML + ERD + MVC),
                     reports/ (phase 1 and phase 2, PDF),
-                    Grading-Proof-Group46.pdf (proof of each grading item).
+                    Grading-Proof-Group44.pdf (proof of each grading item).
 
 
 TESTS (optional, from the project folder in a command window)
