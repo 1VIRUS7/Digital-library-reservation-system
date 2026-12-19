@@ -14,7 +14,7 @@
 
 <p align="center">
   <b>Search the catalogue · reserve a copy online · track every loan and fine</b><br>
-  <sub>SW302 Web Engineering &amp; Development · Card 43 · Group 46 · Egyptian Russian University</sub>
+  <sub>SW302 Web Engineering &amp; Development · Card 43 · Group 44 · Egyptian Russian University</sub>
 </p>
 
 ## ✨ Features
@@ -95,7 +95,7 @@ docs/                      reports, screenshots, diagrams
 <p>
   <a href="docs/reports/Phase1-Report.pdf"><img alt="Phase 1 report" src="https://img.shields.io/badge/Phase_1_report-PDF-e11d48?style=for-the-badge"></a>
   <a href="docs/reports/Phase2-Report.pdf"><img alt="Phase 2 report" src="https://img.shields.io/badge/Phase_2_report-PDF-e11d48?style=for-the-badge"></a>
-  <a href="docs/Grading-Proof-Group46.pdf"><img alt="Grading proof" src="https://img.shields.io/badge/Grading_proof-PDF-f59e0b?style=for-the-badge"></a>
+  <a href="docs/Grading-Proof-Group44.pdf"><img alt="Grading proof" src="https://img.shields.io/badge/Grading_proof-PDF-f59e0b?style=for-the-badge"></a>
   <a href="docs/diagrams/"><img alt="UML and ERD diagrams" src="https://img.shields.io/badge/UML_and_ERD-diagrams-10b981?style=for-the-badge"></a>
 </p>
 
@@ -108,7 +108,7 @@ D:\xampp\php\php.exe tests\http_tests.php http://localhost/library-system
 
 33 unit tests and 58 page tests. The page tests change the data, so import `sql/database.sql` again afterwards.
 
-## 👥 Team · Group 46
+## 👥 Team · Group 44
 
 | # | Name | Student no. |
 |---|------|-------------|
@@ -116,5 +116,5 @@ D:\xampp\php\php.exe tests\http_tests.php http://localhost/library-system
 | 2 | Moataz Fekry | 235062 |
 | 3 | Islam Essam | 235247 |
 | 4 | Abdelrahman Elsayed | 235260 |
-| 5 | Mo'men Mohamed | 235370 |
+| 5 | Mo'men Mohamed | 235371 |
 | 6 | Mohamed Essam | 235420 |
