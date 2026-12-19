@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#0a0e1a">
+    <meta name="description" content="Digital Library Reservation System: search the catalogue, borrow and reserve books, and follow your return dates.">
+    <title>Edit a book | Digital Library</title>
+    <link rel="icon" type="image/svg+xml" href="/Digital-library-reservation-system/assets/img/favicon.svg?v=1797301746">
+    <script>
+        // Dark is the main theme (data-theme="dark" above). If the reader chose the light
+        // theme with the sun / moon button, apply it before the page is drawn, so it does not flash.
+        try { if (localStorage.getItem('theme') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); } } catch (e) {}
+    </script>
+    <link rel="preload" href="/Digital-library-reservation-system/assets/fonts/inter-variable.woff2?v=1797301746" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/Digital-library-reservation-system/assets/vendor/bootstrap/css/bootstrap.min.css?v=1797301746">
+    <link rel="stylesheet" href="/Digital-library-reservation-system/assets/css/main.css?v=1797301746">
+</head>
+<body data-static-role="admin" class="admin-area" data-base="/Digital-library-reservation-system">
+<a class="sr-only sr-only-focusable skip-link" href="#content">Skip to content</a>
+
+<nav class="navbar navbar-expand-lg navbar-dark navbar-library sticky-top">
+    <div class="container-fluid px-lg-4">
+        <a class="navbar-brand d-flex align-items-center" href="/Digital-library-reservation-system/index.html">
+            <img src="/Digital-library-reservation-system/assets/img/logo.svg?v=1797301746" alt="" width="32" height="32" class="mr-2">
+            <span>Digital Library</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Open the menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav mr-auto">
+                <li class="nav-item"><a class="nav-link" href="/Digital-library-reservation-system/index.html">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="/Digital-library-reservation-system/list.html">Catalogue</a></li>
+                <li class="nav-item"><a class="nav-link" href="/Digital-library-reservation-system/about.html">About</a></li>
+                <li class="nav-item"><a class="nav-link" href="/Digital-library-reservation-system/contact.html">Contact</a></li>
+            </ul>
+            <ul class="navbar-nav align-items-lg-center">
+                <li class="nav-item mr-lg-2 my-2 my-lg-0">
+                    <button type="button" class="theme-toggle js-theme-toggle" title="Switch to the light theme" aria-label="Dark theme" aria-pressed="true">
+                        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                    </button>
+                </li>
+                                                            <li class="nav-item"><a class="nav-link active" href="/Digital-library-reservation-system/admin/index.html">Library panel</a></li>
+                                        <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userMenu" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <span class="avatar-circle mr-1">S</span>
+                            System Admin                        </a>
+                        <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userMenu">
+                            <span class="dropdown-item-text small text-muted">Signed in as Admin</span>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="/Digital-library-reservation-system/my-loans.html">My account</a>
+                            <a class="dropdown-item" href="/Digital-library-reservation-system/my-profile.html">Profile &amp; password</a>
+                            <div class="dropdown-divider"></div>
+                            <form action="/Digital-library-reservation-system/index.html" method="post" class="px-0">
+                                <input type="hidden" name="_token" value="bda239ff732bcc74d5784265de9d961b301d9edaa6f2a0420fa9c1b8e6731da0">                                <button type="submit" class="dropdown-item text-danger">Log out</button>
+                            </form>
+                        </div>
+                    </li>
+                            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid px-lg-4">
+    <div class="row">
+        <aside class="col-lg-2 col-md-3 admin-sidebar py-4">
+            <div class="admin-menu">
+    <div class="small text-uppercase text-muted font-weight-bold mb-2 px-3">
+        Admin panel    </div>
+    <nav class="nav flex-column nav-pills" data-counts-url="/Digital-library-reservation-system/ajax/panel_counts.php">
+                    <a class="nav-link d-flex justify-content-between align-items-center"
+               href="/Digital-library-reservation-system/admin/index.html">
+                <span>Dashboard</span>
+                            </a>
+                    <a class="nav-link d-flex justify-content-between align-items-center active"
+               href="/Digital-library-reservation-system/admin/manage_books.html">
+                <span>Books</span>
+                            </a>
+                    <a class="nav-link d-flex justify-content-between align-items-center"
+               href="/Digital-library-reservation-system/admin/manage_categories.html">
+                <span>Categories</span>
+                            </a>
+                    <a class="nav-link d-flex justify-content-between align-items-center"
+               href="/Digital-library-reservation-system/admin/manage_loans.html">
+                <span>Loans</span>
+                <span class="badge badge-pill badge-warning" data-badge="loans">2</span>            </a>
+                    <a class="nav-link d-flex justify-content-between align-items-center"
+               href="/Digital-library-reservation-system/admin/manage_reservations.html">
+                <span>Reservations</span>
+                <span class="badge badge-pill badge-info" data-badge="waiting">3</span>            </a>
+                    <a class="nav-link d-flex justify-content-between align-items-center"
+               href="/Digital-library-reservation-system/admin/manage_fines.html">
+                <span>Fines</span>
+                <span class="badge badge-pill badge-danger" data-badge="unpaid">2</span>            </a>
+                    <a class="nav-link d-flex justify-content-between align-items-center"
+               href="/Digital-library-reservation-system/admin/messages.html">
+                <span>Messages</span>
+                <span class="badge badge-pill badge-primary" data-badge="unread">2</span>            </a>
+                    <a class="nav-link d-flex justify-content-between align-items-center"
+               href="/Digital-library-reservation-system/admin/manage_users.html">
+                <span>Users</span>
+                            </a>
+                    <a class="nav-link d-flex justify-content-between align-items-center"
+               href="/Digital-library-reservation-system/admin/reports.html">
+                <span>Reports</span>
+                            </a>
+            </nav>
+</div>
+        </aside>
+        <main id="content" class="col-lg-10 col-md-9 py-4">
+
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="page-title mb-0">Edit: A Game of Thrones</h1>
+        <a href="/Digital-library-reservation-system/admin/manage_books.html" class="btn btn-outline-secondary">Back to the list</a>
+    </div>
+        <form method="post" enctype="multipart/form-data" class="card form-card needs-validation" novalidate
+          action="/Digital-library-reservation-system/admin/manage_books-edit.html">
+        <div class="card-body p-4">
+            <input type="hidden" name="_token" value="bda239ff732bcc74d5784265de9d961b301d9edaa6f2a0420fa9c1b8e6731da0">            <input type="hidden" name="action" value="save">
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="form-group">
+                        <label for="title">Title <span class="text-danger">*</span></label>
+                        <input type="text" id="title" name="title" class="form-control" value="A Game of Thrones" required maxlength="200">
+                        <div class="invalid-feedback">The title is required.</div>                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-7">
+                            <label for="author">Author(s) <span class="text-danger">*</span></label>
+                            <input type="text" id="author" name="author" class="form-control" value="George R. R. Martin" required maxlength="200">
+                            <div class="invalid-feedback">The author is required.</div>                        </div>
+                        <div class="form-group col-md-5">
+                            <label for="isbn">ISBN <span class="text-danger">*</span></label>
+                            <input type="text" id="isbn" name="isbn" class="form-control text-monospace" value="9780553573404" required maxlength="17" data-isbn placeholder="978...">
+                            <div class="invalid-feedback">Enter a valid ISBN-10 or ISBN-13.</div>                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label for="category_id">Category <span class="text-danger">*</span></label>
+                            <select id="category_id" name="category_id" class="custom-select" required>
+                                <option value="">Choose...</option>
+                                                                    <option value="2">Algorithms &amp; Data Structures</option>
+                                                                    <option value="9">Ancient &amp; Medieval Classics</option>
+                                                                    <option value="3">Artificial Intelligence</option>
+                                                                    <option value="13">Children&#039;s &amp; Young Adult</option>
+                                                                    <option value="5">Computer Networks</option>
+                                                                    <option value="4">Databases &amp; Web</option>
+                                                                    <option value="8">Drama &amp; Plays</option>
+                                                                    <option value="15">History, Biography &amp; Memoir</option>
+                                                                    <option value="6">Literature</option>
+                                                                    <option value="12">Mystery &amp; Crime</option>
+                                                                    <option value="14">Philosophy &amp; Religion</option>
+                                                                    <option value="7">Poetry</option>
+                                                                    <option value="11" selected>Science Fiction &amp; Fantasy</option>
+                                                                    <option value="16">Science, Society &amp; Ideas</option>
+                                                                    <option value="10">Short Stories</option>
+                                                                    <option value="1">Software Engineering</option>
+                                                            </select>
+                            <div class="invalid-feedback">Choose a category.</div>                        </div>
+                        <div class="form-group col-md-6">
+                            <label for="publisher">Publisher</label>
+                            <input type="text" id="publisher" name="publisher" class="form-control" value="Bantam Books" maxlength="120">
+                                                    </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-6 col-md-3">
+                            <label for="publish_year">Year</label>
+                            <input type="number" id="publish_year" name="publish_year" class="form-control" value="1997" min="1450" max="2027">
+                            <div class="invalid-feedback">A year between 1450 and 2027.</div>                        </div>
+                        <div class="form-group col-6 col-md-3">
+                            <label for="pages">Pages</label>
+                            <input type="number" id="pages" name="pages" class="form-control" value="835" min="1" max="20000">
+                            <div class="invalid-feedback">A positive number.</div>                        </div>
+                        <div class="form-group col-6 col-md-3">
+                            <label for="language">Language</label>
+                            <input type="text" id="language" name="language" class="form-control" value="English" maxlength="40">
+                                                    </div>
+                        <div class="form-group col-6 col-md-3">
+                            <label for="shelf_location">Shelf</label>
+                            <input type="text" id="shelf_location" name="shelf_location" class="form-control" value="SF-L51" maxlength="30" placeholder="SE-A1">
+                                                    </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group col-md-6">
+                            <label for="series">Series</label>
+                            <input type="text" id="series" name="series" class="form-control" value="A Song of Ice and Fire" maxlength="100" placeholder="e.g. Harry Potter" list="series-list">
+                                                    </div>
+                        <div class="form-group col-6 col-md-2">
+                            <label for="series_no">Book no.</label>
+                            <input type="number" id="series_no" name="series_no" class="form-control" value="1" min="1" max="99">
+                            <div class="invalid-feedback">1 to 99.</div>                        </div>
+                        <div class="form-group col-6 col-md-4">
+                            <label for="featured_rank">Home page front row</label>
+                            <input type="number" id="featured_rank" name="featured_rank" class="form-control" value="1" min="1" max="999" placeholder="Not shown" aria-describedby="featured-help">
+                            <div class="invalid-feedback">1 to 999.</div>                            <small id="featured-help" class="form-text text-muted">Position in "Featured series" (1 = first). Empty = not shown.</small>
+                        </div>
+                    </div>
+                    <datalist id="series-list">
+                        <option value="A Song of Ice and Fire"><option value="Dune"><option value="Harry Potter"><option value="Silo">                    </datalist>
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea id="description" name="description" rows="5" class="form-control" maxlength="3000" data-counter="#description-counter">Summers span decades and winters can last a lifetime in the Seven Kingdoms of Westeros. When Lord Eddard Stark of Winterfell is called south to serve King Robert Baratheon, his family is pulled into a deadly struggle for the Iron Throne, while beyond the Wall an ancient threat stirs and across the sea the exiled Daenerys Targaryen plans her return. Book 1 of A Song of Ice and Fire and the novel behind the first season of HBO&#039;s Game of Thrones.</textarea>
+                                                <small id="description-counter" class="form-text text-muted text-right">0 / 3000</small>
+                    </div>
+                                    </div>
+                <div class="col-lg-4">
+                    <label for="cover" class="d-block">Cover image</label>
+                    <div class="cover-preview mb-2">
+                        <img class="book-cover book-cover-md" src="/Digital-library-reservation-system/assets/uploads/covers/book-1010.jpg?v=1797301746" alt="Cover of A Game of Thrones" loading="lazy">                        <img id="cover-preview" class="book-cover book-cover-md d-none" alt="Preview of the new cover">
+                    </div>
+                    <div class="custom-file">
+                        <input type="file" id="cover" name="cover" class="custom-file-input" accept="image/jpeg,image/png,image/webp,image/gif" data-preview="#cover-preview" data-max-size="2097152">
+                        <label class="custom-file-label" for="cover">Choose an image...</label>
+                                            </div>
+                    <small class="form-text text-muted">JPG, PNG, WEBP or GIF, up to 2 MB.</small>
+                                            <div class="custom-control custom-checkbox mt-2">
+                            <input type="checkbox" class="custom-control-input" id="remove_cover" name="remove_cover" value="1">
+                            <label class="custom-control-label" for="remove_cover">Remove the current cover</label>
+                        </div>
+                                    </div>
+            </div>
+        </div>
+        <div class="card-footer bg-white">
+            <button type="submit" class="btn btn-primary">Save changes</button>
+            <a href="/Digital-library-reservation-system/admin/manage_books.html" class="btn btn-link">Cancel</a>
+            <a href="/Digital-library-reservation-system/admin/manage_copies.html" class="btn btn-outline-secondary float-right">Manage copies</a>        </div>
+    </form>
+
+        </main>
+    </div>
+</div>
+
+<footer class="site-footer mt-auto">
+    <div class="container-fluid px-lg-4">
+        <div class="row">
+            <div class="col-md-5 mb-3">
+                <h2 class="h6 text-white">Digital Library Reservation System</h2>
+                <p class="small mb-0">Search the catalogue, book a copy online, pick it up at the desk and follow your return dates. SW302 Web Engineering project.</p>
+            </div>
+            <div class="col-md-4 mb-3">
+                <h2 class="h6 text-white">Library rules</h2>
+                <ul class="list-unstyled small mb-0">
+                    <li>Loan period: 7, 14, 21 days</li>
+                    <li>Up to 3 books at a time</li>
+                    <li>Late fine: 2.00 EGP per day</li>
+                </ul>
+            </div>
+            <div class="col-md-3 mb-3">
+                <h2 class="h6 text-white">Links</h2>
+                <ul class="list-unstyled small mb-0">
+                    <li><a href="/Digital-library-reservation-system/list.html">Catalogue</a></li>
+                    <li><a href="/Digital-library-reservation-system/about.html">About the library</a></li>
+                    <li><a href="/Digital-library-reservation-system/contact.html">Contact us</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom small">&copy; 2026 Digital Library &middot; Egyptian Russian University &middot; Faculty of Artificial Intelligence</div>
+    </div>
+</footer>
+
+<!-- The "Are you sure?" window used by every form with data-confirm (assets/js/main.js, part 2) -->
+<div class="modal fade" id="confirm-modal" tabindex="-1" role="dialog" aria-labelledby="confirm-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="confirm-title">Please confirm</h2>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body"><p class="mb-0 js-confirm-text"></p></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">No, go back</button>
+                <button type="button" class="btn btn-danger js-confirm-yes">Yes, continue</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/Digital-library-reservation-system/assets/vendor/jquery/jquery.min.js?v=1797301746"></script>
+<script src="/Digital-library-reservation-system/assets/vendor/bootstrap/js/bootstrap.bundle.min.js?v=1797301746"></script>
+<script src="/Digital-library-reservation-system/assets/js/main.js?v=1797301746"></script>
+<script src="/Digital-library-reservation-system/static/static.js?v=2"></script>
+</body>
+</html>

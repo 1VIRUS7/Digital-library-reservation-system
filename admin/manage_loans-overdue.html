@@ -1,0 +1,1287 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+    <meta name="color-scheme" content="dark light">
+    <meta name="theme-color" content="#0a0e1a">
+    <meta name="description" content="Digital Library Reservation System: search the catalogue, borrow and reserve books, and follow your return dates.">
+    <title>Loans | Digital Library</title>
+    <link rel="icon" type="image/svg+xml" href="/Digital-library-reservation-system/assets/img/favicon.svg?v=1797301746">
+    <script>
+        // Dark is the main theme (data-theme="dark" above). If the reader chose the light
+        // theme with the sun / moon button, apply it before the page is drawn, so it does not flash.
+        try { if (localStorage.getItem('theme') === 'light') { document.documentElement.setAttribute('data-theme', 'light'); } } catch (e) {}
+    </script>
+    <link rel="preload" href="/Digital-library-reservation-system/assets/fonts/inter-variable.woff2?v=1797301746" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/Digital-library-reservation-system/assets/vendor/bootstrap/css/bootstrap.min.css?v=1797301746">
+    <link rel="stylesheet" href="/Digital-library-reservation-system/assets/css/main.css?v=1797301746">
+</head>
+<body data-static-role="admin" class="admin-area" data-base="/Digital-library-reservation-system">
+<a class="sr-only sr-only-focusable skip-link" href="#content">Skip to content</a>
+
+<nav class="navbar navbar-expand-lg navbar-dark navbar-library sticky-top">
+    <div class="container-fluid px-lg-4">
+        <a class="navbar-brand d-flex align-items-center" href="/Digital-library-reservation-system/index.html">
+            <img src="/Digital-library-reservation-system/assets/img/logo.svg?v=1797301746" alt="" width="32" height="32" class="mr-2">
+            <span>Digital Library</span>
+        </a>
+        <button class="navbar-toggler" type="button" data-toggle="collapse" data-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Open the menu">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+            <ul class="navbar-nav mr-auto">
+                <li class="nav-item"><a class="nav-link" href="/Digital-library-reservation-system/index.html">Home</a></li>
+                <li class="nav-item"><a class="nav-link" href="/Digital-library-reservation-system/list.html">Catalogue</a></li>
+                <li class="nav-item"><a class="nav-link" href="/Digital-library-reservation-system/about.html">About</a></li>
+                <li class="nav-item"><a class="nav-link" href="/Digital-library-reservation-system/contact.html">Contact</a></li>
+            </ul>
+            <ul class="navbar-nav align-items-lg-center">
+                <li class="nav-item mr-lg-2 my-2 my-lg-0">
+                    <button type="button" class="theme-toggle js-theme-toggle" title="Switch to the light theme" aria-label="Dark theme" aria-pressed="true">
+                        <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+                        <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4.5"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+                    </button>
+                </li>
+                                                            <li class="nav-item"><a class="nav-link active" href="/Digital-library-reservation-system/admin/index.html">Library panel</a></li>
+                                        <li class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle" href="#" id="userMenu" role="button" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
+                            <span class="avatar-circle mr-1">S</span>
+                            System Admin                        </a>
+                        <div class="dropdown-menu dropdown-menu-right" aria-labelledby="userMenu">
+                            <span class="dropdown-item-text small text-muted">Signed in as Admin</span>
+                            <div class="dropdown-divider"></div>
+                            <a class="dropdown-item" href="/Digital-library-reservation-system/my-loans.html">My account</a>
+                            <a class="dropdown-item" href="/Digital-library-reservation-system/my-profile.html">Profile &amp; password</a>
+                            <div class="dropdown-divider"></div>
+                            <form action="/Digital-library-reservation-system/index.html" method="post" class="px-0">
+                                <input type="hidden" name="_token" value="bda239ff732bcc74d5784265de9d961b301d9edaa6f2a0420fa9c1b8e6731da0">                                <button type="submit" class="dropdown-item text-danger">Log out</button>
+                            </form>
+                        </div>
+                    </li>
+                            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container-fluid px-lg-4">
+    <div class="row">
+        <aside class="col-lg-2 col-md-3 admin-sidebar py-4">
+            <div class="admin-menu">
+    <div class="small text-uppercase text-muted font-weight-bold mb-2 px-3">
+        Admin panel    </div>
+    <nav class="nav flex-column nav-pills" data-counts-url="/Digital-library-reservation-system/ajax/panel_counts.php">
+                    <a class="nav-link d-flex justify-content-between align-items-center"
+               href="/Digital-library-reservation-system/admin/index.html">
+                <span>Dashboard</span>
+                            </a>
+                    <a class="nav-link d-flex justify-content-between align-items-center"
+               href="/Digital-library-reservation-system/admin/manage_books.html">
+                <span>Books</span>
+                            </a>
+                    <a class="nav-link d-flex justify-content-between align-items-center"
+               href="/Digital-library-reservation-system/admin/manage_categories.html">
+                <span>Categories</span>
+                            </a>
+                    <a class="nav-link d-flex justify-content-between align-items-center active"
+               href="/Digital-library-reservation-system/admin/manage_loans.html">
+                <span>Loans</span>
+                <span class="badge badge-pill badge-warning" data-badge="loans">2</span>            </a>
+                    <a class="nav-link d-flex justify-content-between align-items-center"
+               href="/Digital-library-reservation-system/admin/manage_reservations.html">
+                <span>Reservations</span>
+                <span class="badge badge-pill badge-info" data-badge="waiting">3</span>            </a>
+                    <a class="nav-link d-flex justify-content-between align-items-center"
+               href="/Digital-library-reservation-system/admin/manage_fines.html">
+                <span>Fines</span>
+                <span class="badge badge-pill badge-danger" data-badge="unpaid">2</span>            </a>
+                    <a class="nav-link d-flex justify-content-between align-items-center"
+               href="/Digital-library-reservation-system/admin/messages.html">
+                <span>Messages</span>
+                <span class="badge badge-pill badge-primary" data-badge="unread">2</span>            </a>
+                    <a class="nav-link d-flex justify-content-between align-items-center"
+               href="/Digital-library-reservation-system/admin/manage_users.html">
+                <span>Users</span>
+                            </a>
+                    <a class="nav-link d-flex justify-content-between align-items-center"
+               href="/Digital-library-reservation-system/admin/reports.html">
+                <span>Reports</span>
+                            </a>
+            </nav>
+</div>
+        </aside>
+        <main id="content" class="col-lg-10 col-md-9 py-4">
+
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+    <h1 class="page-title mb-0">Loans</h1>
+    <button class="btn btn-primary" type="button" data-toggle="collapse" data-target="#desk-loan" aria-expanded="false" aria-controls="desk-loan">New loan at the desk</button>
+</div>
+
+<div class="collapse mb-4" id="desk-loan">
+    <div class="card form-card">
+        <div class="card-body">
+            <h2 class="h6">Lend a book at the desk</h2>
+            <p class="small text-muted">The reader is standing at the desk: the copy is booked and handed over in one step. The normal rules apply (limit of 3 books, no late books, fines).</p>
+            <form method="post" action="/Digital-library-reservation-system/admin/manage_loans.html" class="needs-validation" novalidate>
+                <input type="hidden" name="_token" value="bda239ff732bcc74d5784265de9d961b301d9edaa6f2a0420fa9c1b8e6731da0">                <input type="hidden" name="action" value="desk">
+                <div class="form-row align-items-end">
+                    <div class="form-group col-md-4">
+                        <label for="user_id">Reader</label>
+                        <select id="user_id" name="user_id" class="custom-select" required>
+                            <option value="">Choose a reader...</option>
+                                                            <option value="3">Ahmed Hassan (221000101)</option>
+                                                            <option value="6">Mona Adel (221000104)</option>
+                                                            <option value="5">Omar Khaled (221000103)</option>
+                                                            <option value="4">Sara Mahmoud (221000102)</option>
+                                                            <option value="7">Youssef Ali (221000105)</option>
+                                                    </select>
+                        <div class="invalid-feedback">Choose a reader.</div>
+                    </div>
+                    <div class="form-group col-md-4">
+                        <label for="book_id">Book (only books with a free copy)</label>
+                        <input type="search" class="form-control form-control-sm mb-1" placeholder="Type to filter 1019 books..."
+                               data-filter-select="#book_id" aria-label="Filter the book list" autocomplete="off">
+                        <select id="book_id" name="book_id" class="custom-select" required>
+                            <option value="">Choose a book...</option>
+                                                            <option value="147">2001: A Space Odyssey (3 free)</option>
+                                                            <option value="566">A Boy&#039;s Own Story (2 free)</option>
+                                                            <option value="40">A Brief History of Time (4 free)</option>
+                                                            <option value="104">A Christmas Carol (4 free)</option>
+                                                            <option value="1011">A Clash of Kings (3 free)</option>
+                                                            <option value="94">A Clockwork Orange (3 free)</option>
+                                                            <option value="225">A Confederacy of Dunces (2 free)</option>
+                                                            <option value="732">A Dance to the Music of Time (1 free)</option>
+                                                            <option value="1014">A Dance with Dragons (3 free)</option>
+                                                            <option value="325">A Doll&#039;s House (1 free)</option>
+                                                            <option value="170">A Farewell to Arms (2 free)</option>
+                                                            <option value="1013">A Feast for Crows (3 free)</option>
+                                                            <option value="416">A Fine Balance (2 free)</option>
+                                                            <option value="1010">A Game of Thrones (3 free)</option>
+                                                            <option value="402">A Good Man Is Hard to Find (2 free)</option>
+                                                            <option value="663">A Handful of Dust (1 free)</option>
+                                                            <option value="725">A Home at the End of the World (2 free)</option>
+                                                            <option value="878">A Kestrel for a Knave (1 free)</option>
+                                                            <option value="992">A Maggot (1 free)</option>
+                                                            <option value="108">A Midsummer Night&#039;s Dream (4 free)</option>
+                                                            <option value="548">A Pale View of Hills (2 free)</option>
+                                                            <option value="291">A Passage to India (3 free)</option>
+                                                            <option value="282">A Portrait of the Artist as a Young Man (2 free)</option>
+                                                            <option value="760">A Question of Power (2 free)</option>
+                                                            <option value="251">A Raisin in the Sun (2 free)</option>
+                                                            <option value="140">A Room of One&#039;s Own (1 free)</option>
+                                                            <option value="263">A Room with a View (2 free)</option>
+                                                            <option value="953">A Sentimental Journey Through France and Italy (2 free)</option>
+                                                            <option value="773">A Severed Head (2 free)</option>
+                                                            <option value="1012">A Storm of Swords (3 free)</option>
+                                                            <option value="228">A Streetcar Named Desire (3 free)</option>
+                                                            <option value="303">A Suitable Boy (3 free)</option>
+                                                            <option value="986">A Tale of a Tub (2 free)</option>
+                                                            <option value="70">A Tale of Two Cities (4 free)</option>
+                                                            <option value="348">A Theory of Justice (1 free)</option>
+                                                            <option value="507">A Town Like Alice (2 free)</option>
+                                                            <option value="693">A Treatise of Human Nature (1 free)</option>
+                                                            <option value="332">A Vindication of the Rights of Woman (1 free)</option>
+                                                            <option value="880">A Void (1 free)</option>
+                                                            <option value="740">A Woman&#039;s Life (2 free)</option>
+                                                            <option value="451">Absalom, Absalom! (2 free)</option>
+                                                            <option value="950">Absolute Beginners (2 free)</option>
+                                                            <option value="613">Ada or Ardor: A Family Chronicle (1 free)</option>
+                                                            <option value="742">Adam Bede (1 free)</option>
+                                                            <option value="32">Adventures of Sherlock Holmes (3 free)</option>
+                                                            <option value="363">Aesop&#039;s Fables (2 free)</option>
+                                                            <option value="984">Aethiopica (1 free)</option>
+                                                            <option value="442">Against the Grain (2 free)</option>
+                                                            <option value="492">Agnes Grey (1 free)</option>
+                                                            <option value="305">Alias Grace (2 free)</option>
+                                                            <option value="48">Alice&#039;s Adventures in Wonderland (4 free)</option>
+                                                            <option value="929">All About H. Hatterr (1 free)</option>
+                                                            <option value="125">All Quiet on the Western Front (3 free)</option>
+                                                            <option value="504">American Pastoral (1 free)</option>
+                                                            <option value="367">Amerika (2 free)</option>
+                                                            <option value="812">Amongst Women (2 free)</option>
+                                                            <option value="647">Amsterdam (2 free)</option>
+                                                            <option value="529">An Artist of the Floating World (2 free)</option>
+                                                            <option value="792">An Enemy of the People (2 free)</option>
+                                                            <option value="563">An Enquiry Concerning Human Understanding (1 free)</option>
+                                                            <option value="344">An Essay Concerning Human Understanding (2 free)</option>
+                                                            <option value="998">An Essay on the Principle of Population (1 free)</option>
+                                                            <option value="991">Anagrams (2 free)</option>
+                                                            <option value="46">And Then There Were None (4 free)</option>
+                                                            <option value="15">Animal Farm (3 free)</option>
+                                                            <option value="79">Anna Karenina (4 free)</option>
+                                                            <option value="74">Anne of Green Gables (3 free)</option>
+                                                            <option value="775">Antic Hay (1 free)</option>
+                                                            <option value="430">Antigone (1 free)</option>
+                                                            <option value="265">Antony and Cleopatra (3 free)</option>
+                                                            <option value="352">Ariel (1 free)</option>
+                                                            <option value="151">Around the World in Eighty Days (2 free)</option>
+                                                            <option value="357">Arrow of God (2 free)</option>
+                                                            <option value="681">At Swim-Two-Birds (1 free)</option>
+                                                            <option value="654">At Swim, Two Boys (1 free)</option>
+                                                            <option value="914">At the Mountains of Madness (1 free)</option>
+                                                            <option value="154">Atonement (1 free)</option>
+                                                            <option value="719">Austerlitz (2 free)</option>
+                                                            <option value="958">Auto-da-fé (2 free)</option>
+                                                            <option value="468">Babbitt (1 free)</option>
+                                                            <option value="272">Being and Nothingness (2 free)</option>
+                                                            <option value="559">Bel Ami (1 free)</option>
+                                                            <option value="777">Belle du Seigneur (2 free)</option>
+                                                            <option value="67">Beloved (3 free)</option>
+                                                            <option value="679">Beowulf (1 free)</option>
+                                                            <option value="579">Berlin Alexanderplatz (2 free)</option>
+                                                            <option value="744">Between the Acts (1 free)</option>
+                                                            <option value="118">Beyond Good and Evil (2 free)</option>
+                                                            <option value="873">Billiards at Half-past Nine (2 free)</option>
+                                                            <option value="868">Billy Bathgate (2 free)</option>
+                                                            <option value="646">Billy Budd (2 free)</option>
+                                                            <option value="205">Black Beauty (3 free)</option>
+                                                            <option value="896">Black Dogs (1 free)</option>
+                                                            <option value="850">Black Water (2 free)</option>
+                                                            <option value="315">Bleak House (1 free)</option>
+                                                            <option value="527">Blonde (2 free)</option>
+                                                            <option value="809">Blue of Noon (1 free)</option>
+                                                            <option value="299">Bonjour Tristesse (2 free)</option>
+                                                            <option value="752">Borstal Boy (1 free)</option>
+                                                            <option value="785">Bouvard and Pécuchet (2 free)</option>
+                                                            <option value="27">Brave New World (4 free)</option>
+                                                            <option value="279">Breakfast at Tiffany&#039;s (3 free)</option>
+                                                            <option value="281">Breakfast of Champions (2 free)</option>
+                                                            <option value="399">Brideshead Revisited (1 free)</option>
+                                                            <option value="539">Brighton Rock (2 free)</option>
+                                                            <option value="756">Broken April (2 free)</option>
+                                                            <option value="469">Buddenbrooks (2 free)</option>
+                                                            <option value="770">Burger&#039;s Daughter (1 free)</option>
+                                                            <option value="512">Burmese Days (2 free)</option>
+                                                            <option value="934">Cakes and Ale (1 free)</option>
+                                                            <option value="960">Caleb Williams (1 free)</option>
+                                                            <option value="620">Call It Sleep (1 free)</option>
+                                                            <option value="166">Candide (3 free)</option>
+                                                            <option value="562">Cane (1 free)</option>
+                                                            <option value="295">Cannery Row (2 free)</option>
+                                                            <option value="115">Capital (3 free)</option>
+                                                            <option value="558">Captain Corelli&#039;s Mandolin (1 free)</option>
+                                                            <option value="290">Casino Royale (2 free)</option>
+                                                            <option value="807">Castle Rackrent (1 free)</option>
+                                                            <option value="838">Cat and Mouse (1 free)</option>
+                                                            <option value="176">Cat&#039;s Cradle (3 free)</option>
+                                                            <option value="410">Cat&#039;s Eye (2 free)</option>
+                                                            <option value="92">Catch-22 (4 free)</option>
+                                                            <option value="574">Cathedral (2 free)</option>
+                                                            <option value="996">Cause for Alarm (2 free)</option>
+                                                            <option value="976">Celestial Harmonies (1 free)</option>
+                                                            <option value="38">Charlie and the Chocolate Factory (3 free)</option>
+                                                            <option value="22">Charlotte&#039;s Web (3 free)</option>
+                                                            <option value="619">Children of the Alley (2 free)</option>
+                                                            <option value="731">Chocky (2 free)</option>
+                                                            <option value="377">Choke (2 free)</option>
+                                                            <option value="354">Cider with Rosie (2 free)</option>
+                                                            <option value="969">Cigarettes (2 free)</option>
+                                                            <option value="898">City Primeval (1 free)</option>
+                                                            <option value="718">Civil Disobedience (1 free)</option>
+                                                            <option value="437">Civilization and Its Discontents (1 free)</option>
+                                                            <option value="746">Clarissa (2 free)</option>
+                                                            <option value="1">Clean Code: A Handbook of Agile Software Craftsmanship (1 free)</option>
+                                                            <option value="979">Cloudsplitter (1 free)</option>
+                                                            <option value="845">Cocaine Nights (1 free)</option>
+                                                            <option value="856">Cold Comfort Farm (1 free)</option>
+                                                            <option value="692">Coming Up for Air (1 free)</option>
+                                                            <option value="309">Common Sense (3 free)</option>
+                                                            <option value="816">Complicity (2 free)</option>
+                                                            <option value="8">Computer Networking: A Top-Down Approach (1 free)</option>
+                                                            <option value="993">Concrete (2 free)</option>
+                                                            <option value="180">Confessions (2 free)</option>
+                                                            <option value="121">Contact (3 free)</option>
+                                                            <option value="932">Correction (2 free)</option>
+                                                            <option value="162">Cosmos (2 free)</option>
+                                                            <option value="397">Cranford (2 free)</option>
+                                                            <option value="532">Crash (2 free)</option>
+                                                            <option value="26">Crime and Punishment (2 free)</option>
+                                                            <option value="345">Critique of Pure Reason (2 free)</option>
+                                                            <option value="651">Crome Yellow (1 free)</option>
+                                                            <option value="358">Cryptonomicon (2 free)</option>
+                                                            <option value="962">Cutter and Bone (1 free)</option>
+                                                            <option value="424">Cyrano de Bergerac (2 free)</option>
+                                                            <option value="398">Dangerous Liaisons (1 free)</option>
+                                                            <option value="893">Dangling Man (1 free)</option>
+                                                            <option value="723">Daniel Deronda (2 free)</option>
+                                                            <option value="6">Database System Concepts (1 free)</option>
+                                                            <option value="213">David Copperfield (3 free)</option>
+                                                            <option value="822">Dead Air (2 free)</option>
+                                                            <option value="885">Dead Babies (2 free)</option>
+                                                            <option value="682">Dead Souls (2 free)</option>
+                                                            <option value="968">Death in Venice (1 free)</option>
+                                                            <option value="155">Death of a Salesman (2 free)</option>
+                                                            <option value="935">Death Sentence (2 free)</option>
+                                                            <option value="738">Decline and Fall (2 free)</option>
+                                                            <option value="219">Delta of Venus (2 free)</option>
+                                                            <option value="444">Democracy in America (1 free)</option>
+                                                            <option value="2">Design Patterns: Elements of Reusable Object-Oriented Sof... (1 free)</option>
+                                                            <option value="582">Dictionary of the Khazars (2 free)</option>
+                                                            <option value="286">Dirk Gently&#039;s Holistic Detective Agency (3 free)</option>
+                                                            <option value="339">Discipline and Punish (1 free)</option>
+                                                            <option value="280">Discourse on Method (3 free)</option>
+                                                            <option value="304">Disgrace (3 free)</option>
+                                                            <option value="413">Dispatches (2 free)</option>
+                                                            <option value="457">Doctor Faustus (1 free)</option>
+                                                            <option value="396">Doctor Faustus (2 free)</option>
+                                                            <option value="338">Doctor Zhivago (2 free)</option>
+                                                            <option value="687">Don Juan (1 free)</option>
+                                                            <option value="111">Don Quixote (2 free)</option>
+                                                            <option value="66">Dr. Jekyll and Mr. Hyde (3 free)</option>
+                                                            <option value="39">Dracula (3 free)</option>
+                                                            <option value="422">Dream of the Red Chamber (1 free)</option>
+                                                            <option value="183">Dubliners (2 free)</option>
+                                                            <option value="766">Duino Elegies (2 free)</option>
+                                                            <option value="19">Dune (3 free)</option>
+                                                            <option value="917">Dusklands (2 free)</option>
+                                                            <option value="1023">Dust (3 free)</option>
+                                                            <option value="75">East of Eden (2 free)</option>
+                                                            <option value="662">Effi Briest (2 free)</option>
+                                                            <option value="474">Either/Or (2 free)</option>
+                                                            <option value="849">Elective Affinities (2 free)</option>
+                                                            <option value="203">Elements (2 free)</option>
+                                                            <option value="860">Elizabeth Costello (2 free)</option>
+                                                            <option value="605">Émile (1 free)</option>
+                                                            <option value="82">Emma (4 free)</option>
+                                                            <option value="513">Empire of the Sun (2 free)</option>
+                                                            <option value="999">End of the Road (1 free)</option>
+                                                            <option value="64">Ender&#039;s Game (4 free)</option>
+                                                            <option value="786">Endgame (2 free)</option>
+                                                            <option value="729">Enduring Love (1 free)</option>
+                                                            <option value="965">England Made Me (2 free)</option>
+                                                            <option value="704">Erewhon (2 free)</option>
+                                                            <option value="403">Essays (1 free)</option>
+                                                            <option value="608">Essays (2 free)</option>
+                                                            <option value="314">Ethan Frome (1 free)</option>
+                                                            <option value="685">Ethics (2 free)</option>
+                                                            <option value="691">Eugénie Grandet (2 free)</option>
+                                                            <option value="535">Evelina (1 free)</option>
+                                                            <option value="815">Everything That Rises Must Converge (1 free)</option>
+                                                            <option value="626">Exercises in Style (1 free)</option>
+                                                            <option value="851">Eyeless in Gaza (1 free)</option>
+                                                            <option value="866">Faces in the Water (2 free)</option>
+                                                            <option value="21">Fahrenheit 451 (4 free)</option>
+                                                            <option value="218">Fairy Tales (3 free)</option>
+                                                            <option value="922">Family Matters (2 free)</option>
+                                                            <option value="246">Far from the Madding Crowd (2 free)</option>
+                                                            <option value="475">Farewell, My Lovely (1 free)</option>
+                                                            <option value="774">Fateless (1 free)</option>
+                                                            <option value="420">Fathers and Sons (1 free)</option>
+                                                            <option value="210">Faust (2 free)</option>
+                                                            <option value="229">Fear and Loathing in Las Vegas (2 free)</option>
+                                                            <option value="341">Fear and Trembling (2 free)</option>
+                                                            <option value="568">Fear and Trembling (2 free)</option>
+                                                            <option value="206">Ficciones (2 free)</option>
+                                                            <option value="288">Fingersmith (3 free)</option>
+                                                            <option value="411">Finnegans Wake (2 free)</option>
+                                                            <option value="722">Flaubert&#039;s Parrot (2 free)</option>
+                                                            <option value="671">Foe (1 free)</option>
+                                                            <option value="148">For Whom the Bell Tolls (2 free)</option>
+                                                            <option value="920">Fortunata and Jacinta (1 free)</option>
+                                                            <option value="262">Foucault&#039;s Pendulum (2 free)</option>
+                                                            <option value="58">Foundation (4 free)</option>
+                                                            <option value="43">Frankenstein (4 free)</option>
+                                                            <option value="365">Franny and Zooey (2 free)</option>
+                                                            <option value="846">Fugitive Pieces (2 free)</option>
+                                                            <option value="869">Fury (1 free)</option>
+                                                            <option value="828">G (2 free)</option>
+                                                            <option value="489">Germinal (2 free)</option>
+                                                            <option value="677">Get Shorty (2 free)</option>
+                                                            <option value="948">Giles Goat-Boy (1 free)</option>
+                                                            <option value="139">Giovanni&#039;s Room (2 free)</option>
+                                                            <option value="964">Girl with Green Eyes (1 free)</option>
+                                                            <option value="434">Gitanjali (2 free)</option>
+                                                            <option value="798">Go Down, Moses (2 free)</option>
+                                                            <option value="235">Go Tell It on the Mountain (3 free)</option>
+                                                            <option value="524">God Bless You, Mr. Rosewater (1 free)</option>
+                                                            <option value="163">Gödel, Escher, Bach (3 free)</option>
+                                                            <option value="127">Gone with the Wind (2 free)</option>
+                                                            <option value="455">Good Morning, Midnight (2 free)</option>
+                                                            <option value="538">Goodbye to Berlin (2 free)</option>
+                                                            <option value="633">Gormenghast (1 free)</option>
+                                                            <option value="258">Gravity&#039;s Rainbow (3 free)</option>
+                                                            <option value="97">Great Expectations (4 free)</option>
+                                                            <option value="226">Grimm&#039;s Fairy Tales (2 free)</option>
+                                                            <option value="833">Grimus (2 free)</option>
+                                                            <option value="864">Groundwork of the Metaphysics of Morals (2 free)</option>
+                                                            <option value="710">Growth of the Soil (1 free)</option>
+                                                            <option value="116">Gulliver&#039;s Travels (2 free)</option>
+                                                            <option value="105">Guns, Germs, and Steel (3 free)</option>
+                                                            <option value="912">Hadrian the Seventh (1 free)</option>
+                                                            <option value="359">Hadrian&#039;s Memoirs (2 free)</option>
+                                                            <option value="55">Hamlet (4 free)</option>
+                                                            <option value="217">Hard Times (3 free)</option>
+                                                            <option value="1015">Harry Potter and the Chamber of Secrets (3 free)</option>
+                                                            <option value="1020">Harry Potter and the Deathly Hallows (3 free)</option>
+                                                            <option value="1017">Harry Potter and the Goblet of Fire (3 free)</option>
+                                                            <option value="1019">Harry Potter and the Half-Blood Prince (3 free)</option>
+                                                            <option value="1018">Harry Potter and the Order of the Phoenix (3 free)</option>
+                                                            <option value="10">Harry Potter and the Philosopher&#039;s Stone (4 free)</option>
+                                                            <option value="1016">Harry Potter and the Prisoner of Azkaban (3 free)</option>
+                                                            <option value="814">Hawksmoor (2 free)</option>
+                                                            <option value="1000">He Knew He Was Right (2 free)</option>
+                                                            <option value="93">Heart of Darkness (3 free)</option>
+                                                            <option value="632">Heart So White (2 free)</option>
+                                                            <option value="776">Heat of the Day (2 free)</option>
+                                                            <option value="943">Hedda Gabler (1 free)</option>
+                                                            <option value="179">Heidi (1 free)</option>
+                                                            <option value="783">Henderson the Rain King (1 free)</option>
+                                                            <option value="378">Henry V (1 free)</option>
+                                                            <option value="522">Herzog (1 free)</option>
+                                                            <option value="596">High-Rise (1 free)</option>
+                                                            <option value="384">History of the Peloponnesian War (2 free)</option>
+                                                            <option value="264">Homage to Catalonia (3 free)</option>
+                                                            <option value="640">Homo Faber (2 free)</option>
+                                                            <option value="987">How It Is (2 free)</option>
+                                                            <option value="768">How Late It Was, How Late (2 free)</option>
+                                                            <option value="446">Howards End (1 free)</option>
+                                                            <option value="467">Howl and Other Poems (2 free)</option>
+                                                            <option value="702">Humboldt&#039;s Gift (1 free)</option>
+                                                            <option value="421">Hunger (1 free)</option>
+                                                            <option value="83">I Know Why the Caged Bird Sings (4 free)</option>
+                                                            <option value="61">I, Robot (4 free)</option>
+                                                            <option value="796">Idylls of the King (1 free)</option>
+                                                            <option value="818">If Not Now, When? (1 free)</option>
+                                                            <option value="428">If on a Winter&#039;s Night a Traveller (1 free)</option>
+                                                            <option value="192">If This Is a Man (3 free)</option>
+                                                            <option value="645">Ignorance (2 free)</option>
+                                                            <option value="855">In a Free State (1 free)</option>
+                                                            <option value="639">In a Glass Darkly (1 free)</option>
+                                                            <option value="85">In Cold Blood (3 free)</option>
+                                                            <option value="1004">In Parenthesis (1 free)</option>
+                                                            <option value="652">In Praise of Folly (1 free)</option>
+                                                            <option value="277">In Search of Lost Time (3 free)</option>
+                                                            <option value="967">In the Heart of the Country (1 free)</option>
+                                                            <option value="658">Independent People (2 free)</option>
+                                                            <option value="250">Infinite Jest (2 free)</option>
+                                                            <option value="894">Inside Mister Enderby (2 free)</option>
+                                                            <option value="95">Interview with the Vampire (4 free)</option>
+                                                            <option value="847">Intimacy (1 free)</option>
+                                                            <option value="334">Invisible Cities (2 free)</option>
+                                                            <option value="211">Invisible Man (3 free)</option>
+                                                            <option value="926">Islands (1 free)</option>
+                                                            <option value="316">Ivanhoe (1 free)</option>
+                                                            <option value="481">Jacob’s Room (1 free)</option>
+                                                            <option value="59">Jane Eyre (3 free)</option>
+                                                            <option value="331">Jazz (2 free)</option>
+                                                            <option value="759">Joseph Andrews (2 free)</option>
+                                                            <option value="159">Journey to the Centre of the Earth (3 free)</option>
+                                                            <option value="330">Journey to the End of the Night (1 free)</option>
+                                                            <option value="361">Journey to the West (1 free)</option>
+                                                            <option value="459">Jude the Obscure (1 free)</option>
+                                                            <option value="149">Julius Caesar (2 free)</option>
+                                                            <option value="462">July&#039;s People (2 free)</option>
+                                                            <option value="337">Junky (2 free)</option>
+                                                            <option value="621">Justine (1 free)</option>
+                                                            <option value="408">Justine (1 free)</option>
+                                                            <option value="695">Keep the Aspidistra Flying (2 free)</option>
+                                                            <option value="321">Kidnapped (1 free)</option>
+                                                            <option value="385">Kim (2 free)</option>
+                                                            <option value="216">King Lear (2 free)</option>
+                                                            <option value="266">King Solomon’s Mines (3 free)</option>
+                                                            <option value="391">Kokoro (2 free)</option>
+                                                            <option value="1005">La Bête Humaine (2 free)</option>
+                                                            <option value="966">LaBrava (2 free)</option>
+                                                            <option value="230">Labyrinths (2 free)</option>
+                                                            <option value="260">Lady Chatterley&#039;s Lover (3 free)</option>
+                                                            <option value="698">Lanark (2 free)</option>
+                                                            <option value="283">Le Morte D&#039;Arthur (2 free)</option>
+                                                            <option value="456">Le Père Goriot (2 free)</option>
+                                                            <option value="199">Leaves of Grass (2 free)</option>
+                                                            <option value="741">Legend (2 free)</option>
+                                                            <option value="556">Les Enfants Terribles (2 free)</option>
+                                                            <option value="284">Les Fleurs du Mal (2 free)</option>
+                                                            <option value="103">Les Misérables (4 free)</option>
+                                                            <option value="317">Letters from a Stoic (2 free)</option>
+                                                            <option value="244">Leviathan (2 free)</option>
+                                                            <option value="805">Libra (2 free)</option>
+                                                            <option value="607">Life &amp; Times of Michael K (1 free)</option>
+                                                            <option value="98">Life of Pi (2 free)</option>
+                                                            <option value="598">Life, a User&#039;s Manual (2 free)</option>
+                                                            <option value="189">Like Water for Chocolate (1 free)</option>
+                                                            <option value="36">Little Women (3 free)</option>
+                                                            <option value="28">Lolita (3 free)</option>
+                                                            <option value="863">London Fields (1 free)</option>
+                                                            <option value="946">London Orbital (2 free)</option>
+                                                            <option value="644">Long Day&#039;s Journey Into Night (1 free)</option>
+                                                            <option value="200">Long Walk to Freedom (3 free)</option>
+                                                            <option value="517">Look Back in Anger (2 free)</option>
+                                                            <option value="617">Look Homeward, Angel (2 free)</option>
+                                                            <option value="433">Lord Jim (2 free)</option>
+                                                            <option value="31">Lord of the Flies (3 free)</option>
+                                                            <option value="622">Lost Illusions (2 free)</option>
+                                                            <option value="782">Love in a Cold Climate (2 free)</option>
+                                                            <option value="119">Love in the Time of Cholera (3 free)</option>
+                                                            <option value="990">Love&#039;s Work (2 free)</option>
+                                                            <option value="464">Lucky Jim (2 free)</option>
+                                                            <option value="854">Lyrical Ballads (1 free)</option>
+                                                            <option value="629">Lysistrata (1 free)</option>
+                                                            <option value="76">Macbeth (4 free)</option>
+                                                            <option value="181">Madame Bovary (3 free)</option>
+                                                            <option value="900">Mahabharata (1 free)</option>
+                                                            <option value="664">Main Street (1 free)</option>
+                                                            <option value="905">Malone Dies (2 free)</option>
+                                                            <option value="20">Man&#039;s Search for Meaning (3 free)</option>
+                                                            <option value="684">Manhattan Transfer (2 free)</option>
+                                                            <option value="460">Mansfield Park (1 free)</option>
+                                                            <option value="824">Mao II (1 free)</option>
+                                                            <option value="938">Marius the Epicurean (1 free)</option>
+                                                            <option value="660">Martin Chuzzlewit (2 free)</option>
+                                                            <option value="366">Martin Eden (1 free)</option>
+                                                            <option value="665">Mary Barton (2 free)</option>
+                                                            <option value="636">Mason &amp; Dixon (1 free)</option>
+                                                            <option value="858">Matigari (2 free)</option>
+                                                            <option value="34">Matilda (3 free)</option>
+                                                            <option value="599">Max Havelaar (2 free)</option>
+                                                            <option value="448">Medea (1 free)</option>
+                                                            <option value="35">Meditations (4 free)</option>
+                                                            <option value="577">Meditations on First Philosophy (2 free)</option>
+                                                            <option value="716">Melmoth the Wanderer (2 free)</option>
+                                                            <option value="501">Memento Mori (2 free)</option>
+                                                            <option value="197">Memoirs of a Geisha (3 free)</option>
+                                                            <option value="449">Memoirs of Fanny Hill (1 free)</option>
+                                                            <option value="447">Metamorphoses (1 free)</option>
+                                                            <option value="237">Middlemarch (2 free)</option>
+                                                            <option value="313">Middlesex (2 free)</option>
+                                                            <option value="201">Midnight&#039;s Children (3 free)</option>
+                                                            <option value="909">Miss Lonelyhearts (2 free)</option>
+                                                            <option value="52">Moby Dick (4 free)</option>
+                                                            <option value="550">Moll Flanders (1 free)</option>
+                                                            <option value="545">Money (2 free)</option>
+                                                            <option value="509">Moon Palace (1 free)</option>
+                                                            <option value="703">Mother (1 free)</option>
+                                                            <option value="540">Mother Courage and Her Children (1 free)</option>
+                                                            <option value="789">Mr. Vertigo (2 free)</option>
+                                                            <option value="745">Mrs. &#039;Arris Goes to Paris (1 free)</option>
+                                                            <option value="164">Mrs. Dalloway (2 free)</option>
+                                                            <option value="308">Much Ado About Nothing (2 free)</option>
+                                                            <option value="642">Murder Must Advertise (2 free)</option>
+                                                            <option value="63">Murder on the Orient Express (4 free)</option>
+                                                            <option value="739">Murphy (1 free)</option>
+                                                            <option value="730">Myra Breckinridge (2 free)</option>
+                                                            <option value="666">Nadja (1 free)</option>
+                                                            <option value="839">Naked Lunch (1 free)</option>
+                                                            <option value="573">Nana (1 free)</option>
+                                                            <option value="241">Narrative of the Life of Frederick Douglass (3 free)</option>
+                                                            <option value="298">Native Son (2 free)</option>
+                                                            <option value="198">Nausea (2 free)</option>
+                                                            <option value="326">Nervous Conditions (2 free)</option>
+                                                            <option value="110">Neuromancer (2 free)</option>
+                                                            <option value="982">News from Nowhere (2 free)</option>
+                                                            <option value="195">Nicomachean Ethics (2 free)</option>
+                                                            <option value="150">Night (2 free)</option>
+                                                            <option value="604">Night and Day (2 free)</option>
+                                                            <option value="565">Nights at the Circus (2 free)</option>
+                                                            <option value="498">Nightwood (1 free)</option>
+                                                            <option value="419">Nine Stories (1 free)</option>
+                                                            <option value="11">Nineteen Eighty-Four (4 free)</option>
+                                                            <option value="600">No Exit (1 free)</option>
+                                                            <option value="438">North and South (2 free)</option>
+                                                            <option value="196">Northanger Abbey (2 free)</option>
+                                                            <option value="546">Nostromo (2 free)</option>
+                                                            <option value="87">Notes from the Underground (4 free)</option>
+                                                            <option value="772">Novum Organum (1 free)</option>
+                                                            <option value="353">Of Human Bondage (1 free)</option>
+                                                            <option value="50">Of Mice and Men (3 free)</option>
+                                                            <option value="954">Old Masters (2 free)</option>
+                                                            <option value="100">Oliver Twist (3 free)</option>
+                                                            <option value="375">On Liberty (2 free)</option>
+                                                            <option value="811">On Love (1 free)</option>
+                                                            <option value="927">On the Black Hill (1 free)</option>
+                                                            <option value="1002">On the Eve (2 free)</option>
+                                                            <option value="417">On the Genealogy of Morals (2 free)</option>
+                                                            <option value="223">On the Nature of Things (3 free)</option>
+                                                            <option value="182">On the Origin of Species (1 free)</option>
+                                                            <option value="128">On the Road (2 free)</option>
+                                                            <option value="372">On War (2 free)</option>
+                                                            <option value="186">One Flew Over the Cuckoo&#039;s Nest (3 free)</option>
+                                                            <option value="53">One Hundred Years of Solitude (4 free)</option>
+                                                            <option value="980">Operation Shylock (1 free)</option>
+                                                            <option value="347">Oranges Are Not the Only Fruit (1 free)</option>
+                                                            <option value="293">Orientalism (3 free)</option>
+                                                            <option value="208">Orlando (3 free)</option>
+                                                            <option value="883">Oscar &amp; Lucinda (1 free)</option>
+                                                            <option value="169">Othello (2 free)</option>
+                                                            <option value="876">Our Ancestors (2 free)</option>
+                                                            <option value="478">Our Mutual Friend (2 free)</option>
+                                                            <option value="547">Our Town (1 free)</option>
+                                                            <option value="650">Out of Africa (1 free)</option>
+                                                            <option value="407">Pale Fire (2 free)</option>
+                                                            <option value="712">Pamela (2 free)</option>
+                                                            <option value="923">Parade&#039;s End (1 free)</option>
+                                                            <option value="144">Paradise Lost (3 free)</option>
+                                                            <option value="188">Passing (2 free)</option>
+                                                            <option value="727">Peer Gynt (1 free)</option>
+                                                            <option value="383">Pensées (1 free)</option>
+                                                            <option value="576">Pereira Declares (2 free)</option>
+                                                            <option value="107">Perfume (4 free)</option>
+                                                            <option value="114">Persuasion (3 free)</option>
+                                                            <option value="143">Peter Pan (2 free)</option>
+                                                            <option value="711">Phaedra (2 free)</option>
+                                                            <option value="518">Philosophical Investigations (1 free)</option>
+                                                            <option value="1001">Phineas Finn (1 free)</option>
+                                                            <option value="7">PHP and MySQL Web Development (1 free)</option>
+                                                            <option value="913">Pierre and Jean (2 free)</option>
+                                                            <option value="553">Pnin (1 free)</option>
+                                                            <option value="379">Poems (2 free)</option>
+                                                            <option value="252">Poetics (2 free)</option>
+                                                            <option value="440">Portnoy&#039;s Complaint (1 free)</option>
+                                                            <option value="735">Possessing the Secret of Joy (1 free)</option>
+                                                            <option value="825">Pricksongs &amp; Descants (2 free)</option>
+                                                            <option value="12">Pride &amp; Prejudice (4 free)</option>
+                                                            <option value="937">Professor Unrat (1 free)</option>
+                                                            <option value="571">Prometheus Bound (2 free)</option>
+                                                            <option value="790">Promise at Dawn (2 free)</option>
+                                                            <option value="276">Pygmalion (2 free)</option>
+                                                            <option value="779">Quartet (1 free)</option>
+                                                            <option value="683">Queen Margot (2 free)</option>
+                                                            <option value="623">Queer (2 free)</option>
+                                                            <option value="955">Quicksand (2 free)</option>
+                                                            <option value="519">Quo Vadis (1 free)</option>
+                                                            <option value="510">Rabbit, Run (1 free)</option>
+                                                            <option value="601">Radetzky March (1 free)</option>
+                                                            <option value="707">Ragtime (2 free)</option>
+                                                            <option value="882">Ramayana (1 free)</option>
+                                                            <option value="508">Rashomon (1 free)</option>
+                                                            <option value="634">Rasselas Prince of Abyssinia (2 free)</option>
+                                                            <option value="994">Ratner&#039;s Star (2 free)</option>
+                                                            <option value="904">Reasons to Live (1 free)</option>
+                                                            <option value="102">Rebecca (4 free)</option>
+                                                            <option value="656">Red Harvest (2 free)</option>
+                                                            <option value="830">Reflections on the Revolution in France (2 free)</option>
+                                                            <option value="485">Regeneration (2 free)</option>
+                                                            <option value="275">Relativity: The Special and General Theory (2 free)</option>
+                                                            <option value="971">Rhinoceros (1 free)</option>
+                                                            <option value="484">Richard III (1 free)</option>
+                                                            <option value="479">Rights of Man (2 free)</option>
+                                                            <option value="884">Rites of Passage (1 free)</option>
+                                                            <option value="952">Rob Roy (2 free)</option>
+                                                            <option value="141">Robinson Crusoe (2 free)</option>
+                                                            <option value="502">Romance of the Three Kingdoms (1 free)</option>
+                                                            <option value="33">Romeo and Juliet (3 free)</option>
+                                                            <option value="458">Rosencrantz and Guildenstern Are Dead (2 free)</option>
+                                                            <option value="930">Rosshalde (1 free)</option>
+                                                            <option value="714">Rubaiyat of Omar Khayyam (1 free)</option>
+                                                            <option value="959">Rudin (1 free)</option>
+                                                            <option value="624">Sabbath&#039;s Theater (1 free)</option>
+                                                            <option value="841">Saint Joan (1 free)</option>
+                                                            <option value="988">Saturday Night and Sunday Morning (1 free)</option>
+                                                            <option value="726">Schindler&#039;s Ark (1 free)</option>
+                                                            <option value="452">Season of Migration to the North (1 free)</option>
+                                                            <option value="588">Seize the Day (1 free)</option>
+                                                            <option value="88">Sense and Sensibility (2 free)</option>
+                                                            <option value="648">Sentimental Education (1 free)</option>
+                                                            <option value="465">Seven Pillars of Wisdom (1 free)</option>
+                                                            <option value="567">Sexing the Cherry (2 free)</option>
+                                                            <option value="835">Shahnameh (2 free)</option>
+                                                            <option value="724">Shame (1 free)</option>
+                                                            <option value="394">She (1 free)</option>
+                                                            <option value="901">She Stoops to Conquer (1 free)</option>
+                                                            <option value="1022">Shift (3 free)</option>
+                                                            <option value="720">Shikasta (1 free)</option>
+                                                            <option value="435">Shirley (2 free)</option>
+                                                            <option value="84">Siddhartha (3 free)</option>
+                                                            <option value="631">Silas Marner (2 free)</option>
+                                                            <option value="243">Silent Spring (3 free)</option>
+                                                            <option value="395">Silk (2 free)</option>
+                                                            <option value="781">Sir Gawain and the Green Knight (1 free)</option>
+                                                            <option value="653">Sister Carrie (1 free)</option>
+                                                            <option value="836">Six Characters in Search of an Author (1 free)</option>
+                                                            <option value="73">Slaughterhouse-Five (3 free)</option>
+                                                            <option value="592">Smiley&#039;s People (2 free)</option>
+                                                            <option value="542">Smilla&#039;s Sense of Snow (2 free)</option>
+                                                            <option value="212">Solaris (3 free)</option>
+                                                            <option value="616">Sometimes a Great Notion (1 free)</option>
+                                                            <option value="256">Song of Solomon (3 free)</option>
+                                                            <option value="705">Songs of Innocence and of Experience (1 free)</option>
+                                                            <option value="240">Sonnets (2 free)</option>
+                                                            <option value="453">Sons and Lovers (2 free)</option>
+                                                            <option value="480">Speak, Memory (2 free)</option>
+                                                            <option value="755">Stiller (2 free)</option>
+                                                            <option value="1003">Stone Junction (1 free)</option>
+                                                            <option value="530">Story of the Eye (1 free)</option>
+                                                            <option value="870">Strait Is the Gate (1 free)</option>
+                                                            <option value="349">Stranger in a Strange Land (1 free)</option>
+                                                            <option value="136">Sula (2 free)</option>
+                                                            <option value="285">Summa Theologica (3 free)</option>
+                                                            <option value="564">Summer (1 free)</option>
+                                                            <option value="910">Summer Will Show (2 free)</option>
+                                                            <option value="862">Super-Cannes (1 free)</option>
+                                                            <option value="471">Surfacing (1 free)</option>
+                                                            <option value="400">Swann&#039;s Way (1 free)</option>
+                                                            <option value="676">Tales of Mystery and Imagination (2 free)</option>
+                                                            <option value="109">Tao Te Ching (3 free)</option>
+                                                            <option value="827">Tarka the Otter (1 free)</option>
+                                                            <option value="699">Tartuffe (1 free)</option>
+                                                            <option value="472">Tarzan of the Apes (1 free)</option>
+                                                            <option value="239">Tender Is the Night (2 free)</option>
+                                                            <option value="346">Tess of the D&#039;Urbervilles (2 free)</option>
+                                                            <option value="534">Testament of Youth (2 free)</option>
+                                                            <option value="806">Thank You, Jeeves (1 free)</option>
+                                                            <option value="310">The 120 Days of Sodom (1 free)</option>
+                                                            <option value="821">The 13 Clocks (1 free)</option>
+                                                            <option value="589">The Adventures of Augie March (1 free)</option>
+                                                            <option value="71">The Adventures of Huckleberry Finn (4 free)</option>
+                                                            <option value="194">The Adventures of Pinocchio (3 free)</option>
+                                                            <option value="86">The Adventures of Tom Sawyer (4 free)</option>
+                                                            <option value="360">The Aeneid (1 free)</option>
+                                                            <option value="156">The Age of Innocence (2 free)</option>
+                                                            <option value="531">The Ambassadors (1 free)</option>
+                                                            <option value="754">The Analects (2 free)</option>
+                                                            <option value="942">The Annals (1 free)</option>
+                                                            <option value="970">The Apes of God (2 free)</option>
+                                                            <option value="14">The Art of War (4 free)</option>
+                                                            <option value="736">The Atrocity Exhibition (1 free)</option>
+                                                            <option value="706">The Autobiography of Alice B. Toklas (2 free)</option>
+                                                            <option value="138">The Autobiography of Benjamin Franklin (2 free)</option>
+                                                            <option value="142">The Autobiography of Malcolm X (2 free)</option>
+                                                            <option value="581">The Autumn of the Patriarch (2 free)</option>
+                                                            <option value="171">The Awakening (3 free)</option>
+                                                            <option value="680">The Bacchae (2 free)</option>
+                                                            <option value="997">The Beautiful Room Is Empty (1 free)</option>
+                                                            <option value="787">The Bell (1 free)</option>
+                                                            <option value="44">The Bell Jar (4 free)</option>
+                                                            <option value="506">The Betrothed (1 free)</option>
+                                                            <option value="371">The Black Dahlia (1 free)</option>
+                                                            <option value="889">The Black Prince (1 free)</option>
+                                                            <option value="306">The Blind Assassin (2 free)</option>
+                                                            <option value="503">The Blithedale Romance (2 free)</option>
+                                                            <option value="126">The Bluest Eye (3 free)</option>
+                                                            <option value="817">The Body Artist (2 free)</option>
+                                                            <option value="389">The Bonfire of the Vanities (2 free)</option>
+                                                            <option value="857">The Book of Daniel (2 free)</option>
+                                                            <option value="974">The Book of Evidence (2 free)</option>
+                                                            <option value="748">The Book of Illusions (2 free)</option>
+                                                            <option value="483">The Book of Laughter and Forgetting (1 free)</option>
+                                                            <option value="820">The Breast (1 free)</option>
+                                                            <option value="494">The Bridge on the Drina (2 free)</option>
+                                                            <option value="709">The Brothers Karamazov (1 free)</option>
+                                                            <option value="521">The Buddha of Suburbia (1 free)</option>
+                                                            <option value="697">The Butcher Boy (2 free)</option>
+                                                            <option value="207">The Canterbury Tales (3 free)</option>
+                                                            <option value="165">The Castle (3 free)</option>
+                                                            <option value="778">The Castle of Crossed Destinies (2 free)</option>
+                                                            <option value="312">The Castle of Otranto (1 free)</option>
+                                                            <option value="37">The Catcher in the Rye (4 free)</option>
+                                                            <option value="493">The Cement Garden (2 free)</option>
+                                                            <option value="597">The Charterhouse of Parma (2 free)</option>
+                                                            <option value="593">The Cherry Orchard (2 free)</option>
+                                                            <option value="764">The Child in Time (1 free)</option>
+                                                            <option value="586">The City of God (2 free)</option>
+                                                            <option value="753">The Clouds (2 free)</option>
+                                                            <option value="336">The Collector (1 free)</option>
+                                                            <option value="60">The Color Purple (4 free)</option>
+                                                            <option value="801">The Comfort of Strangers (1 free)</option>
+                                                            <option value="112">The Communist Manifesto (2 free)</option>
+                                                            <option value="215">The Complete Poems of Emily Dickinson (3 free)</option>
+                                                            <option value="972">The Conference of the Birds (1 free)</option>
+                                                            <option value="368">The Confessions (1 free)</option>
+                                                            <option value="554">The Consolation of Philosophy (2 free)</option>
+                                                            <option value="68">The Count of Monte Cristo (3 free)</option>
+                                                            <option value="737">The Country Girls (1 free)</option>
+                                                            <option value="769">The Crow Road (1 free)</option>
+                                                            <option value="135">The Crucible (3 free)</option>
+                                                            <option value="350">The Crying of Lot 49 (2 free)</option>
+                                                            <option value="924">The Cubs and Other Stories (2 free)</option>
+                                                            <option value="65">The Curious Incident of the Dog in the Night-Time (3 free)</option>
+                                                            <option value="297">The Day of the Triffids (2 free)</option>
+                                                            <option value="983">The Dead Father (1 free)</option>
+                                                            <option value="255">The Death of Ivan Ilyich (2 free)</option>
+                                                            <option value="751">The Descent of Man (1 free)</option>
+                                                            <option value="572">The Devil and Miss Prym (2 free)</option>
+                                                            <option value="951">The Diary of a Nobody (2 free)</option>
+                                                            <option value="42">The Diary of a Young Girl (3 free)</option>
+                                                            <option value="423">The Discovery of Heaven (2 free)</option>
+                                                            <option value="157">The Divine Comedy (2 free)</option>
+                                                            <option value="767">The Double (1 free)</option>
+                                                            <option value="436">The Double Helix (2 free)</option>
+                                                            <option value="610">The Driver&#039;s Seat (1 free)</option>
+                                                            <option value="439">The Drowned and the Saved (1 free)</option>
+                                                            <option value="541">The Drowned World (2 free)</option>
+                                                            <option value="861">The Duchess of Malfi (1 free)</option>
+                                                            <option value="463">The Electric Kool-Aid Acid Test (1 free)</option>
+                                                            <option value="637">The Elementary Particles (1 free)</option>
+                                                            <option value="387">The End of the Affair (1 free)</option>
+                                                            <option value="414">The English Patient (2 free)</option>
+                                                            <option value="713">The Epic of Gilgamesh (2 free)</option>
+                                                            <option value="628">The Expedition of Humphry Clinker (1 free)</option>
+                                                            <option value="406">The Faerie Queene (2 free)</option>
+                                                            <option value="278">The Fall of the House of Usher (3 free)</option>
+                                                            <option value="963">The Fan Man (2 free)</option>
+                                                            <option value="450">The Feast of the Goat (2 free)</option>
+                                                            <option value="500">The Federalist Papers (1 free)</option>
+                                                            <option value="257">The Feminine Mystique (3 free)</option>
+                                                            <option value="788">The Floating Opera (2 free)</option>
+                                                            <option value="931">The Folding Star (1 free)</option>
+                                                            <option value="454">The French Lieutenant&#039;s Woman (1 free)</option>
+                                                            <option value="733">The Garden of the Finzi-Continis (1 free)</option>
+                                                            <option value="797">The Garden Party (2 free)</option>
+                                                            <option value="473">The General Theory of Employment, Interest and Money (1 free)</option>
+                                                            <option value="995">The German Lesson (1 free)</option>
+                                                            <option value="829">The Ghost Road (1 free)</option>
+                                                            <option value="749">The Glass Key (1 free)</option>
+                                                            <option value="231">The Glass Menagerie (3 free)</option>
+                                                            <option value="655">The Glimpses of the Moon (2 free)</option>
+                                                            <option value="591">The Go-between (2 free)</option>
+                                                            <option value="799">The Goalie&#039;s Anxiety at the Penalty Kick (2 free)</option>
+                                                            <option value="80">The God of Small Things (3 free)</option>
+                                                            <option value="101">The Godfather (4 free)</option>
+                                                            <option value="515">The Golden Ass (2 free)</option>
+                                                            <option value="832">The Golden Bowl (2 free)</option>
+                                                            <option value="477">The Golden Notebook (2 free)</option>
+                                                            <option value="734">The Good Person of Szechwan (2 free)</option>
+                                                            <option value="602">The Good Soldier (2 free)</option>
+                                                            <option value="89">The Grapes of Wrath (4 free)</option>
+                                                            <option value="649">The Grass Is Singing (2 free)</option>
+                                                            <option value="29">The Great Gatsby (3 free)</option>
+                                                            <option value="981">The Green Hat (1 free)</option>
+                                                            <option value="877">The Green Man (2 free)</option>
+                                                            <option value="761">The Ground Beneath Her Feet (1 free)</option>
+                                                            <option value="482">The Guide for the Perplexed (2 free)</option>
+                                                            <option value="271">The Gulag Archipelago (2 free)</option>
+                                                            <option value="289">The Guns of August (2 free)</option>
+                                                            <option value="834">The Hamlet (1 free)</option>
+                                                            <option value="956">The Hand of Ethelberta (1 free)</option>
+                                                            <option value="30">The Handmaid&#039;s Tale (4 free)</option>
+                                                            <option value="690">The Heart of Redness (1 free)</option>
+                                                            <option value="555">The Heart of the Matter (2 free)</option>
+                                                            <option value="247">The History of the Decline and Fall of the Roman Empire (3 free)</option>
+                                                            <option value="536">The History of Tom Jones (1 free)</option>
+                                                            <option value="45">The Hitchhiker&#039;s Guide to the Galaxy (3 free)</option>
+                                                            <option value="16">The Hobbit (4 free)</option>
+                                                            <option value="1008">The Honorary Consul (1 free)</option>
+                                                            <option value="132">The Hound of the Baskervilles (3 free)</option>
+                                                            <option value="253">The Hour of the Star (2 free)</option>
+                                                            <option value="429">The Hours (2 free)</option>
+                                                            <option value="609">The House by the Medlar Tree (1 free)</option>
+                                                            <option value="891">The House in Paris (1 free)</option>
+                                                            <option value="351">The House of Mirth (1 free)</option>
+                                                            <option value="405">The House of the Seven Gables (1 free)</option>
+                                                            <option value="160">The House of the Spirits (2 free)</option>
+                                                            <option value="426">The House on the Borderland (1 free)</option>
+                                                            <option value="369">The Human Condition (1 free)</option>
+                                                            <option value="701">The Human Stain (1 free)</option>
+                                                            <option value="245">The Hunchback of Notre-Dame (3 free)</option>
+                                                            <option value="122">The Idiot (2 free)</option>
+                                                            <option value="113">The Iliad (3 free)</option>
+                                                            <option value="627">The Immoralist (1 free)</option>
+                                                            <option value="204">The Importance of Being Earnest (2 free)</option>
+                                                            <option value="957">The Information (1 free)</option>
+                                                            <option value="902">The Inspector General (2 free)</option>
+                                                            <option value="381">The Interesting Narrative of the Life of Olaudah Equiano (1 free)</option>
+                                                            <option value="202">The Interpretation of Dreams (1 free)</option>
+                                                            <option value="808">The Invention of Curried Sausage (2 free)</option>
+                                                            <option value="56">The Invisible Man (4 free)</option>
+                                                            <option value="370">The Iron Heel (2 free)</option>
+                                                            <option value="193">The Island of Dr. Moreau (2 free)</option>
+                                                            <option value="594">The Joke (2 free)</option>
+                                                            <option value="134">The Jungle (3 free)</option>
+                                                            <option value="190">The Jungle Book (2 free)</option>
+                                                            <option value="81">The Karamazov Brothers (4 free)</option>
+                                                            <option value="585">The Killer Inside Me (1 free)</option>
+                                                            <option value="490">The Kingdom of This World (1 free)</option>
+                                                            <option value="784">The Kreutzer Sonata (1 free)</option>
+                                                            <option value="496">The Labyrinth of Solitude (1 free)</option>
+                                                            <option value="875">The Lady with the Dog and Other Stories (2 free)</option>
+                                                            <option value="793">The Last Chronicle of Barset (1 free)</option>
+                                                            <option value="302">The Last Days of Socrates (2 free)</option>
+                                                            <option value="301">The Last of the Mohicans (2 free)</option>
+                                                            <option value="843">The Last September (2 free)</option>
+                                                            <option value="715">The Last Temptation of Christ (1 free)</option>
+                                                            <option value="388">The Leopard (1 free)</option>
+                                                            <option value="528">The Life and Adventures of Nicholas Nickleby (1 free)</option>
+                                                            <option value="551">The Life and Opinions of Tristram Shandy, Gentleman (2 free)</option>
+                                                            <option value="871">The Life of Insects (1 free)</option>
+                                                            <option value="659">The Life of Samuel Johnson (2 free)</option>
+                                                            <option value="62">The Lion, the Witch and the Wardrobe (4 free)</option>
+                                                            <option value="17">The Little Prince (3 free)</option>
+                                                            <option value="329">The Long Dark Tea-Time of the Soul (2 free)</option>
+                                                            <option value="488">The Long Goodbye (2 free)</option>
+                                                            <option value="41">The Lord of the Rings (3 free)</option>
+                                                            <option value="569">The Lost Honor of Katharina Blum (2 free)</option>
+                                                            <option value="762">The Lost Language of Cranes (2 free)</option>
+                                                            <option value="355">The Lover (1 free)</option>
+                                                            <option value="287">The Magic Mountain (2 free)</option>
+                                                            <option value="382">The Magus (1 free)</option>
+                                                            <option value="412">The Maltese Falcon (2 free)</option>
+                                                            <option value="780">The Man of Feeling (2 free)</option>
+                                                            <option value="819">The Man with the Golden Arm (2 free)</option>
+                                                            <option value="612">The Man Without Qualities (1 free)</option>
+                                                            <option value="674">The Marble Faun (2 free)</option>
+                                                            <option value="441">The Masnavi (1 free)</option>
+                                                            <option value="794">The Master (2 free)</option>
+                                                            <option value="131">The Master and Margarita (3 free)</option>
+                                                            <option value="765">The Master of Ballantrae (2 free)</option>
+                                                            <option value="916">The Master of Petersburg (2 free)</option>
+                                                            <option value="686">The Mayor of Casterbridge (1 free)</option>
+                                                            <option value="578">The Melancholy of Resistance (1 free)</option>
+                                                            <option value="187">The Merchant of Venice (3 free)</option>
+                                                            <option value="18">The Metamorphosis (2 free)</option>
+                                                            <option value="575">The Midwich Cuckoos (1 free)</option>
+                                                            <option value="520">The Mill on the Floss (2 free)</option>
+                                                            <option value="802">The Misanthrope (2 free)</option>
+                                                            <option value="989">The Monastery (2 free)</option>
+                                                            <option value="495">The Monk (2 free)</option>
+                                                            <option value="911">The Moon and the Bonfire (2 free)</option>
+                                                            <option value="221">The Moonstone (3 free)</option>
+                                                            <option value="688">The Moor&#039;s Last Sigh (2 free)</option>
+                                                            <option value="373">The Muqaddimah (1 free)</option>
+                                                            <option value="99">The Murder of Roger Ackroyd (4 free)</option>
+                                                            <option value="826">The Music of Chance (2 free)</option>
+                                                            <option value="537">The Mysteries of Udolpho (2 free)</option>
+                                                            <option value="152">The Myth of Sisyphus (3 free)</option>
+                                                            <option value="133">The Name of the Rose (3 free)</option>
+                                                            <option value="933">The Names (1 free)</option>
+                                                            <option value="392">The New York Trilogy (2 free)</option>
+                                                            <option value="899">The Nice and the Good (2 free)</option>
+                                                            <option value="461">The Nine Tailors (1 free)</option>
+                                                            <option value="721">The Odes of Horace (2 free)</option>
+                                                            <option value="78">The Odyssey (4 free)</option>
+                                                            <option value="1007">The Old Devils (1 free)</option>
+                                                            <option value="49">The Old Man and the Sea (4 free)</option>
+                                                            <option value="669">The Old Wives Tale (1 free)</option>
+                                                            <option value="300">The Once and Future King (2 free)</option>
+                                                            <option value="409">The Open Society and Its Enemies (2 free)</option>
+                                                            <option value="906">The Opposing Shore (2 free)</option>
+                                                            <option value="511">The Oresteia (2 free)</option>
+                                                            <option value="25">The Outsider (3 free)</option>
+                                                            <option value="615">The Passion (1 free)</option>
+                                                            <option value="445">The Passion According to G.H. (2 free)</option>
+                                                            <option value="643">The Passion of New Eve (1 free)</option>
+                                                            <option value="533">The Path to the Nest of Spiders (2 free)</option>
+                                                            <option value="614">The Phenomenology of Spirit (1 free)</option>
+                                                            <option value="590">The Piano Teacher (2 free)</option>
+                                                            <option value="47">The Picture of Dorian Gray (4 free)</option>
+                                                            <option value="728">The Pigeon (1 free)</option>
+                                                            <option value="224">The Pilgrim&#039;s Progress (3 free)</option>
+                                                            <option value="661">The Pillow Book (2 free)</option>
+                                                            <option value="700">The Pit and the Pendulum (2 free)</option>
+                                                            <option value="106">The Plague (3 free)</option>
+                                                            <option value="311">The Player of Games (2 free)</option>
+                                                            <option value="227">The Plot Against America (3 free)</option>
+                                                            <option value="323">The Poisonwood Bible (1 free)</option>
+                                                            <option value="254">The Portrait of a Lady (2 free)</option>
+                                                            <option value="234">The Possessed (2 free)</option>
+                                                            <option value="486">The Postman Always Rings Twice (1 free)</option>
+                                                            <option value="320">The Power and the Glory (2 free)</option>
+                                                            <option value="791">The Prelude (2 free)</option>
+                                                            <option value="470">The Prime of Miss Jean Brodie (1 free)</option>
+                                                            <option value="51">The Prince (3 free)</option>
+                                                            <option value="678">The Princess of Clèves (1 free)</option>
+                                                            <option value="333">The Principles of Psychology (1 free)</option>
+                                                            <option value="852">The Private Memoirs and Confessions of a Justified Sinner (1 free)</option>
+                                                            <option value="327">The Problems of Philosophy (1 free)</option>
+                                                            <option value="888">The Professor&#039;s House (2 free)</option>
+                                                            <option value="168">The Prophet (3 free)</option>
+                                                            <option value="404">The Protestant Ethic and the Spirit of Capitalism (2 free)</option>
+                                                            <option value="865">The Public Burning (1 free)</option>
+                                                            <option value="844">The Purloined Letter (1 free)</option>
+                                                            <option value="867">The Pursuit of Love (2 free)</option>
+                                                            <option value="750">The Quest for Christa T (2 free)</option>
+                                                            <option value="356">The Quiet American (2 free)</option>
+                                                            <option value="887">The Ragazzi (1 free)</option>
+                                                            <option value="977">The Ragged Trousered Philanthropists (2 free)</option>
+                                                            <option value="570">The Rainbow (1 free)</option>
+                                                            <option value="343">The Razor&#039;s Edge (1 free)</option>
+                                                            <option value="319">The Reader (1 free)</option>
+                                                            <option value="296">The Rebel (2 free)</option>
+                                                            <option value="497">The Recognitions (2 free)</option>
+                                                            <option value="374">The Red and the Black (1 free)</option>
+                                                            <option value="939">The Red Queen (2 free)</option>
+                                                            <option value="949">The Remains of the Day (2 free)</option>
+                                                            <option value="117">The Republic (3 free)</option>
+                                                            <option value="415">The Return of the Native (1 free)</option>
+                                                            <option value="840">The Return of the Soldier (1 free)</option>
+                                                            <option value="425">The Riddle of the Sands (1 free)</option>
+                                                            <option value="947">The Rings of Saturn (1 free)</option>
+                                                            <option value="175">The Rise and Fall of the Third Reich (2 free)</option>
+                                                            <option value="376">The Road to Serfdom (1 free)</option>
+                                                            <option value="523">The Robber Bride (2 free)</option>
+                                                            <option value="944">The Romantics (2 free)</option>
+                                                            <option value="146">The Satanic Verses (2 free)</option>
+                                                            <option value="91">The Scarlet Letter (4 free)</option>
+                                                            <option value="795">The School for Scandal (1 free)</option>
+                                                            <option value="694">The Sea (2 free)</option>
+                                                            <option value="552">The Sea, the Sea (1 free)</option>
+                                                            <option value="803">The Seagull (1 free)</option>
+                                                            <option value="120">The Second Sex (2 free)</option>
+                                                            <option value="220">The Secret Agent (3 free)</option>
+                                                            <option value="69">The Secret Garden (3 free)</option>
+                                                            <option value="158">The Selfish Gene (2 free)</option>
+                                                            <option value="763">The Shadow-line (2 free)</option>
+                                                            <option value="24">The Shining (3 free)</option>
+                                                            <option value="390">The Shipping News (2 free)</option>
+                                                            <option value="853">The Siege of Krishnapur (1 free)</option>
+                                                            <option value="961">The Singapore Grip (1 free)</option>
+                                                            <option value="322">The Social Contract (2 free)</option>
+                                                            <option value="743">The Song of Hiawatha (1 free)</option>
+                                                            <option value="919">The Sorrow of Belgium (1 free)</option>
+                                                            <option value="362">The Sorrows of Young Werther (1 free)</option>
+                                                            <option value="273">The Souls of Black Folk (2 free)</option>
+                                                            <option value="307">The Sound and the Fury (2 free)</option>
+                                                            <option value="618">The Spirit of the Laws (1 free)</option>
+                                                            <option value="248">The Spy Who Came in from the Cold (2 free)</option>
+                                                            <option value="630">The Stone Diaries (1 free)</option>
+                                                            <option value="191">The Story of My Experiments with Truth (2 free)</option>
+                                                            <option value="270">The Structure of Scientific Revolutions (2 free)</option>
+                                                            <option value="668">The Subjection of Women (1 free)</option>
+                                                            <option value="499">The Summer Book (2 free)</option>
+                                                            <option value="173">The Sun Also Rises (2 free)</option>
+                                                            <option value="606">The Swimming-Pool Library (1 free)</option>
+                                                            <option value="249">The Tale of Genji (2 free)</option>
+                                                            <option value="292">The Talented Mr. Ripley (3 free)</option>
+                                                            <option value="635">The Tartar Steppe (2 free)</option>
+                                                            <option value="153">The Tempest (3 free)</option>
+                                                            <option value="813">The Temple of My Familiar (1 free)</option>
+                                                            <option value="881">The Temptation of Saint Anthony (2 free)</option>
+                                                            <option value="487">The Tenant of Wildfell Hall (2 free)</option>
+                                                            <option value="892">The Theory of the Leisure Class (2 free)</option>
+                                                            <option value="925">The Thin Man (1 free)</option>
+                                                            <option value="238">The Things They Carried (3 free)</option>
+                                                            <option value="560">The Third Man (1 free)</option>
+                                                            <option value="611">The Third Policeman (1 free)</option>
+                                                            <option value="294">The Thirty-Nine Steps (2 free)</option>
+                                                            <option value="236">The Three Musketeers (3 free)</option>
+                                                            <option value="57">The Time Machine (4 free)</option>
+                                                            <option value="945">The Time of Indifference (1 free)</option>
+                                                            <option value="386">The Tin Drum (2 free)</option>
+                                                            <option value="1006">The Torrents of Spring (2 free)</option>
+                                                            <option value="318">The Travels of Marco Polo (1 free)</option>
+                                                            <option value="96">The Trial (3 free)</option>
+                                                            <option value="903">The Trick Is to Keep Breathing (1 free)</option>
+                                                            <option value="233">The Turn of the Screw (2 free)</option>
+                                                            <option value="172">The Unbearable Lightness of Being (2 free)</option>
+                                                            <option value="675">The Unconsoled (1 free)</option>
+                                                            <option value="928">The Unnamable (1 free)</option>
+                                                            <option value="908">The Untouchable (1 free)</option>
+                                                            <option value="427">The Varieties of Religious Experience (2 free)</option>
+                                                            <option value="915">The Vicar of Wakefield (2 free)</option>
+                                                            <option value="1009">The Vice-consul (2 free)</option>
+                                                            <option value="918">The Victim (2 free)</option>
+                                                            <option value="800">The Violent Bear It Away (1 free)</option>
+                                                            <option value="975">The Virgin in the Garden (1 free)</option>
+                                                            <option value="214">The Virgin Suicides (1 free)</option>
+                                                            <option value="625">The Voyage of the Beagle (1 free)</option>
+                                                            <option value="584">The Voyage Out (2 free)</option>
+                                                            <option value="77">The War of the Worlds (4 free)</option>
+                                                            <option value="324">The Wasp Factory (1 free)</option>
+                                                            <option value="476">The Waste Land (2 free)</option>
+                                                            <option value="393">The Water-Babies (1 free)</option>
+                                                            <option value="145">The Wealth of Nations (3 free)</option>
+                                                            <option value="364">The Well of Loneliness (1 free)</option>
+                                                            <option value="757">The Wild Boys (1 free)</option>
+                                                            <option value="670">The Wings of the Dove (1 free)</option>
+                                                            <option value="222">The Woman in White (3 free)</option>
+                                                            <option value="941">The Wonderful O (1 free)</option>
+                                                            <option value="72">The Wonderful Wizard of Oz (2 free)</option>
+                                                            <option value="526">The Woodlanders (1 free)</option>
+                                                            <option value="432">The World as Will and Representation (1 free)</option>
+                                                            <option value="267">The Wretched of the Earth (3 free)</option>
+                                                            <option value="771">The Years (1 free)</option>
+                                                            <option value="129">The Yellow Wallpaper (3 free)</option>
+                                                            <option value="184">Their Eyes Were Watching God (3 free)</option>
+                                                            <option value="940">Them (2 free)</option>
+                                                            <option value="874">Thérèse Raquin (2 free)</option>
+                                                            <option value="561">They Shoot Horses, Don&#039;t They? (2 free)</option>
+                                                            <option value="54">Things Fall Apart (3 free)</option>
+                                                            <option value="673">Three Lives (2 free)</option>
+                                                            <option value="583">Three Sisters (1 free)</option>
+                                                            <option value="161">Through the Looking-Glass (3 free)</option>
+                                                            <option value="178">Thus Spoke Zarathustra (2 free)</option>
+                                                            <option value="696">Timbuktu (2 free)</option>
+                                                            <option value="431">Tinker, Tailor, Soldier, Spy (1 free)</option>
+                                                            <option value="380">Tipping the Velvet (2 free)</option>
+                                                            <option value="758">Titus Groan (2 free)</option>
+                                                            <option value="466">To Have and Have Not (2 free)</option>
+                                                            <option value="13">To Kill a Mockingbird (3 free)</option>
+                                                            <option value="185">To the Lighthouse (2 free)</option>
+                                                            <option value="837">Tono-Bungay (2 free)</option>
+                                                            <option value="443">Tractatus Logico-Philosophicus (1 free)</option>
+                                                            <option value="269">Trainspotting (3 free)</option>
+                                                            <option value="895">Transit (2 free)</option>
+                                                            <option value="90">Treasure Island (4 free)</option>
+                                                            <option value="268">Tropic of Cancer (3 free)</option>
+                                                            <option value="516">Tropic of Capricorn (1 free)</option>
+                                                            <option value="872">Troubles (2 free)</option>
+                                                            <option value="804">Trout Fishing in America (2 free)</option>
+                                                            <option value="274">Twelfth Night (3 free)</option>
+                                                            <option value="232">Twenty Love Poems and a Song of Despair (3 free)</option>
+                                                            <option value="514">Two Treatises of Government (2 free)</option>
+                                                            <option value="890">U.S.A. (2 free)</option>
+                                                            <option value="137">Ulysses (2 free)</option>
+                                                            <option value="580">Uncle Silas (1 free)</option>
+                                                            <option value="209">Uncle Tom’s Cabin (2 free)</option>
+                                                            <option value="672">Uncle Vanya (1 free)</option>
+                                                            <option value="689">Under the Net (1 free)</option>
+                                                            <option value="543">Under the Skin (1 free)</option>
+                                                            <option value="525">Under the Volcano (1 free)</option>
+                                                            <option value="667">Underworld (1 free)</option>
+                                                            <option value="810">Unless (1 free)</option>
+                                                            <option value="340">Up from Slavery (2 free)</option>
+                                                            <option value="491">Utilitarianism (2 free)</option>
+                                                            <option value="261">Utopia (2 free)</option>
+                                                            <option value="557">V (1 free)</option>
+                                                            <option value="978">Vanishing Point (2 free)</option>
+                                                            <option value="708">Vathek (2 free)</option>
+                                                            <option value="418">Veronika Decides to Die (2 free)</option>
+                                                            <option value="638">Vile Bodies (2 free)</option>
+                                                            <option value="401">Villette (1 free)</option>
+                                                            <option value="595">Vineland (2 free)</option>
+                                                            <option value="921">Virgin Soil (1 free)</option>
+                                                            <option value="879">Volpone (1 free)</option>
+                                                            <option value="831">Voss (2 free)</option>
+                                                            <option value="657">W, or, the Memory of Childhood (1 free)</option>
+                                                            <option value="342">Waiting for Godot (2 free)</option>
+                                                            <option value="587">Waiting for the Barbarians (1 free)</option>
+                                                            <option value="174">Walden (2 free)</option>
+                                                            <option value="124">War and Peace (2 free)</option>
+                                                            <option value="123">Watchmen (1 free)</option>
+                                                            <option value="985">Water Margin (1 free)</option>
+                                                            <option value="603">Waterland (2 free)</option>
+                                                            <option value="747">Watt (2 free)</option>
+                                                            <option value="242">We (3 free)</option>
+                                                            <option value="848">What a Carve Up! (2 free)</option>
+                                                            <option value="859">What Maisie Knew (1 free)</option>
+                                                            <option value="717">Whatever (1 free)</option>
+                                                            <option value="823">Where Angels Fear to Tread (2 free)</option>
+                                                            <option value="328">White Noise (2 free)</option>
+                                                            <option value="335">White Teeth (1 free)</option>
+                                                            <option value="259">Who&#039;s Afraid of Virginia Woolf? (3 free)</option>
+                                                            <option value="177">Wide Sargasso Sea (2 free)</option>
+                                                            <option value="907">Wilhelm Meister&#039;s Apprenticeship (1 free)</option>
+                                                            <option value="167">Winnie-the-Pooh (2 free)</option>
+                                                            <option value="549">Wise Blood (2 free)</option>
+                                                            <option value="886">Wittgenstein&#039;s Mistress (2 free)</option>
+                                                            <option value="842">Wittgenstein&#039;s Nephew (2 free)</option>
+                                                            <option value="130">Women in Love (3 free)</option>
+                                                            <option value="1021">Wool (3 free)</option>
+                                                            <option value="641">Woyzeck (2 free)</option>
+                                                            <option value="505">Written on the Body (2 free)</option>
+                                                            <option value="23">Wuthering Heights (3 free)</option>
+                                                            <option value="897">Yes (2 free)</option>
+                                                            <option value="936">Young Törless (1 free)</option>
+                                                            <option value="973">Youth (1 free)</option>
+                                                            <option value="544">Zeno&#039;s Conscience (1 free)</option>
+                                                    </select>
+                        <div class="invalid-feedback">Choose a book.</div>
+                    </div>
+                    <div class="form-group col-md-2">
+                        <label for="loan_days">Period</label>
+                        <select id="loan_days" name="loan_days" class="custom-select" required>
+                                                            <option value="7">7 days</option>
+                                                            <option value="14" selected>14 days</option>
+                                                            <option value="21">21 days</option>
+                                                    </select>
+                    </div>
+                    <div class="form-group col-md-2">
+                        <button type="submit" class="btn btn-primary btn-block">Lend</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<ul class="nav nav-pills status-pills mb-3">
+            <li class="nav-item"><a class="nav-link" href="/Digital-library-reservation-system/admin/manage_loans.html">All</a></li>
+            <li class="nav-item"><a class="nav-link" href="/Digital-library-reservation-system/admin/manage_loans-pending.html">Waiting for pickup</a></li>
+            <li class="nav-item"><a class="nav-link" href="/Digital-library-reservation-system/admin/manage_loans-active.html">Borrowed</a></li>
+            <li class="nav-item"><a class="nav-link active" href="/Digital-library-reservation-system/admin/manage_loans-overdue.html">Late</a></li>
+            <li class="nav-item"><a class="nav-link" href="/Digital-library-reservation-system/admin/manage_loans-returned.html">Returned</a></li>
+            <li class="nav-item"><a class="nav-link" href="/Digital-library-reservation-system/admin/manage_loans-cancelled.html">Cancelled</a></li>
+    </ul>
+
+<form method="get" class="form-inline mb-3 admin-filter">
+    <input type="hidden" name="status" value="overdue">    <label class="sr-only" for="q">Search</label>
+    <input type="search" id="q" name="q" class="form-control mr-2 mb-2" placeholder="Code, reader, book or barcode" value="" style="min-width:280px">
+    <button class="btn btn-outline-primary mb-2" type="submit">Search</button>
+    </form>
+
+<div class="card table-card mb-3">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0 loans-table">
+            <thead class="thead-light">
+                <tr><th>Code</th><th>Reader</th><th>Book / copy</th><th>Status</th><th>Borrowed</th><th>Return date</th><th>Delay / fine</th><th class="text-right">Actions</th></tr>
+            </thead>
+            <tbody>
+                            <tr class="row-late">
+                    <td class="text-monospace small"><a href="/Digital-library-reservation-system/confirmation.html">LN-000004</a></td>
+                    <td class="small">Sara Mahmoud<div class="text-muted">221000102</div></td>
+                    <td class="small">Introduction to Algorithms<div class="text-muted text-monospace">B0003-01</div></td>
+                    <td><span class="badge badge-primary status-badge">Borrowed</span></td>
+                    <td class="small">29 Nov 2026</td>
+                    <td class="small">13 Dec 2026</td>
+                    <td class="small">
+                                                    <span class="badge badge-danger">6 days late</span>
+                            <div class="text-danger">12.00 EGP so far</div>                                            </td>
+                    <td class="text-right text-nowrap">
+                                                    <form method="post" action="/Digital-library-reservation-system/admin/manage_loans-overdue.html" class="d-inline"
+                                  data-confirm="Take back LN-000004 from Sara Mahmoud? It is 6 days late: a fine of 12.00 EGP will be recorded.">
+                                <input type="hidden" name="_token" value="bda239ff732bcc74d5784265de9d961b301d9edaa6f2a0420fa9c1b8e6731da0"><input type="hidden" name="action" value="return"><input type="hidden" name="loan_id" value="4">
+                                <button class="btn btn-sm btn-success" type="submit">Return</button>
+                            </form>
+                                            </td>
+                </tr>
+                                    </tbody>
+        </table>
+    </div>
+</div>
+<div class="d-flex justify-content-between align-items-center">
+    <span class="small text-muted">Showing 1-1 of 1</span>
+    </div>
+        </main>
+    </div>
+</div>
+
+<footer class="site-footer mt-auto">
+    <div class="container-fluid px-lg-4">
+        <div class="row">
+            <div class="col-md-5 mb-3">
+                <h2 class="h6 text-white">Digital Library Reservation System</h2>
+                <p class="small mb-0">Search the catalogue, book a copy online, pick it up at the desk and follow your return dates. SW302 Web Engineering project.</p>
+            </div>
+            <div class="col-md-4 mb-3">
+                <h2 class="h6 text-white">Library rules</h2>
+                <ul class="list-unstyled small mb-0">
+                    <li>Loan period: 7, 14, 21 days</li>
+                    <li>Up to 3 books at a time</li>
+                    <li>Late fine: 2.00 EGP per day</li>
+                </ul>
+            </div>
+            <div class="col-md-3 mb-3">
+                <h2 class="h6 text-white">Links</h2>
+                <ul class="list-unstyled small mb-0">
+                    <li><a href="/Digital-library-reservation-system/list.html">Catalogue</a></li>
+                    <li><a href="/Digital-library-reservation-system/about.html">About the library</a></li>
+                    <li><a href="/Digital-library-reservation-system/contact.html">Contact us</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom small">&copy; 2026 Digital Library &middot; Egyptian Russian University &middot; Faculty of Artificial Intelligence</div>
+    </div>
+</footer>
+
+<!-- The "Are you sure?" window used by every form with data-confirm (assets/js/main.js, part 2) -->
+<div class="modal fade" id="confirm-modal" tabindex="-1" role="dialog" aria-labelledby="confirm-title" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="confirm-title">Please confirm</h2>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+            </div>
+            <div class="modal-body"><p class="mb-0 js-confirm-text"></p></div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-dismiss="modal">No, go back</button>
+                <button type="button" class="btn btn-danger js-confirm-yes">Yes, continue</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="/Digital-library-reservation-system/assets/vendor/jquery/jquery.min.js?v=1797301746"></script>
+<script src="/Digital-library-reservation-system/assets/vendor/bootstrap/js/bootstrap.bundle.min.js?v=1797301746"></script>
+<script src="/Digital-library-reservation-system/assets/js/main.js?v=1797301746"></script>
+<script src="/Digital-library-reservation-system/static/static.js?v=2"></script>
+</body>
+</html>
